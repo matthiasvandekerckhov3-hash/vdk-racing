@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Pièces VDK</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pièces VDK">
+<meta name="theme-color" content="#13306e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Saira;font-weight:400;font-display:swap;src:url(fonts/saira-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Saira;font-weight:500;font-display:swap;src:url(fonts/saira-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Saira;font-weight:600;font-display:swap;src:url(fonts/saira-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Saira Condensed";font-weight:600;font-display:swap;src:url(fonts/saira-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Saira Condensed";font-weight:800;font-display:swap;src:url(fonts/saira-condensed-latin-800-normal.woff2) format("woff2")}
+</style>
+<style>
+/* VOICE: pit wall, quick and direct, made for use at the track
+   IDEA: the team's parts logbook pinned in the paddock truck
+   PICTURE: home = grid of big pilot cards like numbered kart plates; pilot page = logbook
+   COLOUR and TYPE: asphalt black, racing red, kerb white; Saira Condensed for names and numbers
+   LAYOUT: chequered strip, header, then the view (home grid or pilot page) */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5fa,#0d1424);--card:light-dark(#fff,#16203a);--ink:light-dark(#0f1830,#f2f4fa);--mut:light-dark(#5a6478,#a6b0c6);--line:light-dark(#d9deea,#28345a);--red:#d7261e;--red2:light-dark(#b31d16,#ff5a4f);--blue:#13306e;--blue2:light-dark(#1c4199,#7fa2ff);--gold:#c9a227;--gold2:light-dark(#9a7a12,#e6c35a);--asph:#0f1f4a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.num{font-family:"Saira Condensed",Saira,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.num,td.r{font-variant-numeric:tabular-nums;white-space:nowrap}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.pbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:18px}
+.pbar h1{font-size:clamp(30px,4.5vw,44px);margin-right:auto}
+.back{background:var(--card);border:1.5px solid var(--line);padding:0 16px;font-weight:600}
+.hbtn{background:transparent;border:1.5px solid var(--line);padding:0 14px;font-size:14px}
+.status{font-size:13px;color:var(--mut);margin-top:24px;text-align:center}
+.stripe{padding-top:env(safe-area-inset-top);height:calc(16px + env(safe-area-inset-top));background:var(--blue);color:#fff;overflow:hidden}
+.stripe.big{height:auto;padding:clamp(36px,7vw,72px) max(4vw,16px)}
+.stripe h1{margin:0;font-size:clamp(36px,7vw,72px);text-wrap:balance}
+.bandin{max-width:1240px;margin:auto;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:16px 24px}
+.bandin h1{flex:1 1 auto;min-width:0}
+.stripe.big h1{white-space:nowrap;font-size:clamp(18px,3.3vw,50px)}
+@media(max-width:1000px){.bandin{flex-wrap:wrap}.langs{margin-left:auto}}
+.langs{flex:none}
+.stripe:not(.big) .langs{display:none}
+.blogo{flex:none;width:clamp(48px,7vw,76px);height:auto;aspect-ratio:1;border-radius:12px;display:block}
+.stripe:not(.big) .blogo{display:none}
+.langs{display:flex;gap:12px}
+.langs button{width:72px;height:48px;border-radius:8px;border:3px solid transparent;padding:0;opacity:.55}
+.langs .adm{width:auto;height:48px;padding:0 16px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;opacity:1;font-weight:700;font-size:15px;border-radius:10px}
+.langs .adm.on{background:var(--gold);border-color:var(--gold);color:var(--blue)}
+.ptot:disabled{text-decoration:none;cursor:default;opacity:1;color:var(--gold2)}
+.langs button[data-lang]{background-origin:border-box!important;background-repeat:no-repeat!important;background-size:100% 100%!important}
+.langs button[aria-pressed=true]{border-color:var(--gold);opacity:1}
+.stripe:not(.big) h1{display:none}
+.back{background:var(--blue);color:#fff;border:0}
+</style>
+<div class="stripe big" id="band"><div class="bandin"><h1 id="bandT">Avec quel pilote travaillez-vous ?</h1><div class="langs" id="langs"></div></div></div>
+
+<style>
+main{max-width:1240px;margin:auto;padding:22px max(4vw,16px) 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-size:26px;margin-bottom:12px}
+.empty{padding:36px 12px;text-align:center;color:var(--mut)}
+.hint{font-size:13px;color:var(--mut);margin:8px 0 0}
+.ghost{background:transparent;border:1.5px solid var(--line);padding:0 14px}
+/* home */
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.plate{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0;overflow:hidden;min-height:180px;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.plate:hover,.plate:active{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.plate .top{background:var(--blue);color:#fff;padding:16px 18px 14px;display:flex;align-items:center;gap:14px}
+.plate .ini{flex:none;width:54px;height:54px;border-radius:50%;background:var(--gold);color:var(--blue);display:grid;place-items:center;font:800 26px/1 "Saira Condensed",sans-serif}
+.plate .bot b{color:var(--gold2)}
+.plate.slim{min-height:86px}
+#cplates .plate .nm{overflow-wrap:normal;word-break:normal;hyphens:none}
+.plate.wide .nm{font-size:22px}
+.plate.wide .top{gap:10px}
+.plate .ini.clogo{width:72px;height:54px;border-radius:8px;background:#000;overflow:hidden;padding:0}
+.plate .ini.clogo img{width:100%;height:100%;object-fit:contain;display:block}
+.plate .ini.flag{width:64px;height:44px;border-radius:8px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.plate .rnd{display:block;font:600 15px/1.2 Saira,sans-serif;opacity:.85;margin-bottom:2px}
+.plate .rnd.dt{margin:4px 0 0;color:var(--gold);opacity:1;white-space:nowrap}
+.plate.slim .top{flex:1}
+.plate .nm{font:800 clamp(24px,3vw,30px)/1.05 "Saira Condensed",sans-serif;overflow-wrap:anywhere}
+.plate .bot{padding:14px 18px 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex:1}
+.plate .bot b{font-size:28px}
+.plate .bot small{display:block;color:var(--mut);font-size:13px}
+.plate.add{border:0;background:var(--red);align-items:center;justify-content:center;color:#fff;font:800 24px "Saira Condensed",sans-serif}
+.plate.add span{font-size:48px;line-height:1}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;margin-top:24px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:12px;align-items:center}
+.bar .tr{height:22px;background:var(--bg);border-radius:6px;overflow:hidden}
+.bar .fl{height:100%;background:var(--gold);border-radius:6px;transition:width .4s}
+.bar .num{font-size:18px}
+.bar .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<main>
+  <section id="home">
+    <div class="plates" id="plates"></div>
+    <div class="admtools" id="admTools" hidden><button type="button" class="back" id="bkExport">⬇ Sauvegarde</button><button type="button" class="back" id="bkImport">⬆ Restaurer</button><input type="file" id="bkFile" accept="application/json,.json" hidden></div>
+  </section>
+  <section id="champs" hidden>
+    <div class="pbar"><button class="back" id="back">← Tous les pilotes</button><h1 id="cTitle"></h1><button class="hbtn" id="editP">Renommer le pilote</button></div>
+    <div class="plates" id="cplates"></div>
+  </section>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:64px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cat{min-height:40px;padding:0 12px;background:var(--bg);border:1.5px solid var(--line);font-size:15px}
+.cat[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
+.go{width:100%;margin-top:16px;background:var(--red);color:#fff;font-weight:600;font-size:18px;min-height:52px}
+.lhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.lhead h2{margin:0}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools input,.tools select{width:auto;min-width:150px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;font-weight:500;color:var(--mut);text-align:left;padding:6px 8px;border-bottom:1.5px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th.r,td.r{text-align:right}
+td .sub{display:block;font-size:13px;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.act{display:flex;gap:4px;justify-content:flex-end}
+.act button{min-height:40px;min-width:44px;background:transparent;border:1px solid var(--line);font-size:14px}
+.foot{display:flex;justify-content:space-between;padding:12px 8px 0;font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut)}.stack td:empty{display:none}.act{justify-content:flex-start}}
+</style>
+  <section id="pilot" hidden>
+    <div class="pbar"><button class="back home" id="homeBtn" aria-label="Accueil"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button><button class="back" id="backC">← Championnats</button><div style="margin-right:auto"><h1 id="hTitle"></h1><div id="hSub" style="font-weight:600;color:var(--blue2)"></div></div><button type="button" id="pTot" class="num ptot"></button><button class="hbtn" id="editC">Renommer le championnat</button></div>
+    <style>
+    .quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;margin-bottom:20px}
+    .qk{display:flex;align-items:center;gap:14px;background:var(--blue);color:#fff;border-radius:18px;padding:14px 14px 14px 20px}
+    .qk .qn{flex:1;font:800 26px/1.05 "Saira Condensed",sans-serif;overflow-wrap:normal;word-break:normal;hyphens:none}
+    .qk .qc{display:block;font:600 14px/1.2 Saira,sans-serif;color:var(--gold);margin-top:4px}
+    .qk button{flex:none;width:58px;height:58px;border-radius:50%;background:var(--gold);color:var(--blue);font:800 40px/1 "Saira Condensed",sans-serif;display:grid;place-items:center}
+    .qk button:active{transform:scale(.94)}
+    .qk{gap:10px}
+    .quick.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .qcol{display:grid;gap:14px;align-content:start}
+    .quick.list{grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:8px}
+    .quick.list .qk{padding:6px 8px 6px 14px;border-radius:12px;gap:8px}
+    .quick.list .qn{font:600 16px/1.25 Saira,sans-serif}
+    .quick.list .qc{font-size:13px;margin-top:2px}
+    .quick.list .qk button{width:46px;height:46px;font-size:30px}
+    @media(max-width:600px){.quick.two{grid-template-columns:minmax(0,1fr)}}
+    .qk button.minus{background:#fff;color:var(--blue)}
+    .qk button:disabled{opacity:.35;cursor:default}
+    </style>
+    <input id="qs" type="search" hidden placeholder="Rechercher une pièce…" aria-label="Rechercher une pièce" autocomplete="off" style="margin-bottom:14px;font-size:18px">
+    <div class="quick" id="quick" hidden></div>
+    <button type="button" id="undoSave" class="undosave" hidden></button>
+    <div class="grid" hidden>
+      <form class="card" id="form" autocomplete="off">
+        <h2 id="fTitle">Ajouter une pièce</h2>
+        <div hidden><label>Catégorie</label>
+        <div class="cats" id="cats"></div></div>
+        <label for="fPiece">Pièce</label>
+        <input id="fPiece" list="known" placeholder="ex. Pneus slicks avant" required>
+        <datalist id="known"></datalist>
+        <div class="row2">
+          <div><label for="fQty">Quantité</label><input id="fQty" type="number" inputmode="numeric" min="1" step="1" value="1"></div><div></div>
+                  </div>
+        <div class="row2">
+          <div><label for="fDate">Date</label><input id="fDate" type="date"></div>
+          <div><label for="fEvent">Course / séance</label><input id="fEvent" placeholder="ex. Mariembourg"></div>
+        </div>
+        <label for="fNote">Remarque</label>
+        <textarea id="fNote" placeholder="Casse, usure, fournisseur…"></textarea>
+        <button class="go" id="fGo">Enregistrer</button>
+        <button type="button" class="ghost" id="fCancel" hidden style="width:100%;margin-top:8px">Annuler la modification</button>
+        <p class="hint" id="fMsg"></p>
+      </form>
+
+      <div style="display:grid;gap:20px">
+        <section class="card">
+          <div class="lhead">
+            <h2>Pièces prises</h2>
+            <div class="tools">
+              <input id="q" type="search" placeholder="Rechercher…" aria-label="Rechercher">
+              <select id="fc" aria-label="Filtrer par catégorie" hidden></select>
+            </div>
+          </div>
+          <div id="list"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+  <div class="status" id="status">Connexion aux données…</div>
+</main>
+
+<style>
+.dlg{position:fixed;inset:0;z-index:13!important;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg .card{width:min(420px,100%)}
+.dlg .btns{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
+.dlg .btns button{padding:0 18px}
+.danger{background:var(--red);color:#fff}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;align-items:center;gap:12px;padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom));background:var(--blue);color:#fff;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+.savebar span{flex:1;font-weight:600}
+.savebar button{padding:0 22px;min-height:52px;font-weight:700;font-size:18px}
+#sbCancel{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6)}
+#sbSave{background:var(--gold);color:var(--blue)}
+.undosave{display:block;margin:4px 0 20px;padding:0 20px;min-height:52px;background:transparent;border:2px solid var(--red);color:var(--red2);font-weight:700;font-size:16px}
+.qk.chg{box-shadow:inset 0 0 0 3px var(--gold)}
+.qk .pd{color:#fff;font-weight:700}
+body{padding-bottom:90px}
+.toast{bottom:100px!important}
+.ptot{background:transparent;border:0;padding:0 4px;min-height:44px;font-size:24px;color:var(--gold2);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.recap{position:fixed;inset:0;z-index:12;background:#fff;color:#141516;overflow:auto;-webkit-overflow-scrolling:touch}
+.recap .rin{max-width:900px;margin:auto;padding:24px max(4vw,16px) 60px}
+.recap h1{font-size:clamp(28px,4vw,40px);margin:16px 0 4px}
+.recap .rsub{color:#555;font-weight:600;margin-bottom:20px}
+.recap h2{font-size:22px;margin:22px 0 8px;padding-bottom:6px;border-bottom:2px solid #13306e;color:#13306e}
+.recap .rr{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid #e3e3e3;font-size:17px}
+.recap .rr span{flex:1}
+.recap .rr{align-items:center}
+.recap .rr b{white-space:nowrap}
+.recap .rm{width:44px;height:44px;border-radius:50%;background:#d7261e;color:#fff;font:800 28px/1 "Saira Condensed",sans-serif;display:grid;place-items:center;padding:0}
+.toast{z-index:14!important}
+.recap .rtot{margin-top:24px;font-size:20px;font-weight:700;display:flex;justify-content:space-between}
+.recap .back{background:#13306e;color:#fff}
+.pinw{display:flex;gap:8px;align-items:center}
+.pinw input{flex:1}
+.eye{flex:none;width:48px;height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);display:grid;place-items:center;padding:0}
+.eye[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.back.home{display:grid;place-items:center;width:52px;padding:0}
+.admtools{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.admtools .back{background:var(--blue);color:#fff}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--asph);color:#fff;padding:8px 8px 8px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:10;box-shadow:0 6px 24px rgba(0,0,0,.3);max-width:calc(100% - 24px)}
+.toast button{background:#fff;color:#111;padding:0 14px;font-weight:600}
+</style>
+<div class="dlg" id="dlg" hidden>
+  <form class="card" id="dForm">
+    <h2 id="dTitle" style="font-size:26px">Nouveau pilote</h2>
+    <div id="dBody"></div>
+    <div class="btns"><button type="button" class="ghost" id="dNo">Annuler</button><button class="danger" id="dYes">OK</button></div>
+  </form>
+</div>
+<div class="savebar" id="savebar" hidden><span id="sbTxt"></span><button type="button" id="sbCancel">Annuler</button><button type="button" id="sbSave">Enregistrer</button></div>
+<div class="recap" id="recap" hidden><div class="rin"><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between"><button type="button" class="back" id="rBack">← Retour</button><button type="button" class="back" id="rDl" style="background:#c9a227;color:#13306e">⬇ Télécharger la fiche</button></div><h1 id="rTitle"></h1><div id="rSub" class="rsub"></div><div id="rBody"></div></div></div>
+<div class="toast" id="toast" hidden><span id="tMsg"></span><button id="tUndo">Annuler</button></div>
+
+<script type="application/json" id="seed">{"pilots": [{"id": "antoinevenant", "name": "Antoine Venant", "flag": "be"}, {"id": "kacperrajpold", "name": "Kacper Rajpold", "flag": "pl"}, {"id": "mxdacg6xid2w7", "name": "Peter Stiller", "flag": "it"}, {"id": "mxdacm3u5pe5z", "name": "Matthias Vandekerckhove", "flag": "be"}, {"id": "mxdd4sgaz340y", "name": "Flavio Caira", "flag": "be"}, {"id": "mxdd4wwyb63fi", "name": "Livio Caira", "flag": "be"}, {"id": "oliverkinnmark", "name": "Oliver Kinnmark", "flag": "se"}], "champs": [{"id": "wsk", "name": "WSK", "short": "WSK", "start": "2027-00-1", "quickPairs": ["pneus"], "quick": {"chassis": ["@kr", "KIT AUTOCOLLANTS VDK", "SEAT A0", "SEAT A1", "SEAT A3", "SEAT B1", "SEAT B3", "SEAT BH3", "SEAT BH5", "SEAT C5", "SEAT C7", "SEAT D5", "SEAT D7", "PEDAL PIN", "FRONT SPOILER HOM. 2022", "SIDE POD KR RH/LH HOM. 2022", "FRONT FAIRING OM. 2025", "SET BODYWORKS COMPLETE 2025 (ONLY PLASTIC)", "O-RING REAR BRAKE CALIPER", "PISTON FOR REAR BRAKE CALIPER", "DUST COVER SEAL REAR BRAKE CALIPER", "SPACER M8 BLACK ANOD. FOR FUEL TANK OK/KZ/DD2", "STEERING WHEEL KR"], "moteur": ["Bougie", "Capuchon de bougie"], "pneus": ["Leconte", "Leconte Pluie", "Vega", "Vega Pluie", "Vega Mini", "Vega Mini Pluie"], "produits": ["Dasty", "Brake Cleaner", "Microfibre", "Graisse de chaîne", "Graisse à roulement", "Éponge magique", "WD-40"], "transmission": ["Couronne", "Chaîne"]}}, {"id": "championsofthefuture", "name": "Champions of the Future", "short": "COTF", "start": "2027-00-2", "quickPairs": ["pneus"], "quick": {"chassis": ["@kr", "KIT AUTOCOLLANTS VDK", "SEAT A0", "SEAT A1", "SEAT A3", "SEAT B1", "SEAT B3", "SEAT BH3", "SEAT BH5", "SEAT C5", "SEAT C7", "SEAT D5", "SEAT D7", "PEDAL PIN", "FRONT SPOILER HOM. 2022", "SIDE POD KR RH/LH HOM. 2022", "FRONT FAIRING OM. 2025", "SET BODYWORKS COMPLETE 2025 (ONLY PLASTIC)", "O-RING REAR BRAKE CALIPER", "PISTON FOR REAR BRAKE CALIPER", "DUST COVER SEAL REAR BRAKE CALIPER", "SPACER M8 BLACK ANOD. FOR FUEL TANK OK/KZ/DD2", "STEERING WHEEL KR"], "moteur": ["Bougie", "Capuchon de bougie"], "pneus": ["Maxxis Jaune", "Maxxis Pluie", "Maxxis Rouge", ""], "produits": ["Dasty", "Brake Cleaner", "Microfibre", "Graisse de chaîne", "Graisse à roulement", "Éponge magique", "WD-40"], "transmission": ["Couronne", "Chaîne"]}}, {"id": "fia", "name": "CIK-FIA", "short": "CIK", "start": "2027-00-3", "quickPairs": ["pneus"], "quick": {"chassis": ["@kr", "KIT AUTOCOLLANTS VDK", "SEAT A0", "SEAT A1", "SEAT A3", "SEAT B1", "SEAT B3", "SEAT BH3", "SEAT BH5", "SEAT C5", "SEAT C7", "SEAT D5", "SEAT D7", "PEDAL PIN", "FRONT SPOILER HOM. 2022", "SIDE POD KR RH/LH HOM. 2022", "FRONT FAIRING OM. 2025", "SET BODYWORKS COMPLETE 2025 (ONLY PLASTIC)", "O-RING REAR BRAKE CALIPER", "PISTON FOR REAR BRAKE CALIPER", "DUST COVER SEAL REAR BRAKE CALIPER", "SPACER M8 BLACK ANOD. FOR FUEL TANK OK/KZ/DD2", "STEERING WHEEL KR"], "moteur": ["Bougie", "Capuchon de bougie"], "pneus": ["Maxxis Jaune", "Maxxis Pluie", "Maxxis Rouge", ""], "produits": ["Dasty", "Brake Cleaner", "Microfibre", "Graisse de chaîne", "Graisse à roulement", "Éponge magique", "WD-40"], "transmission": ["Couronne", "Chaîne"]}}, {"id": "iameeuroseries", "name": "IAME Euro Series", "short": "IES", "start": "2027-00-4", "quickPairs": ["pneus"], "quick": {"chassis": ["@kr", "KIT AUTOCOLLANTS VDK", "SEAT A0", "SEAT A1", "SEAT A3", "SEAT B1", "SEAT B3", "SEAT BH3", "SEAT BH5", "SEAT C5", "SEAT C7", "SEAT D5", "SEAT D7", "PEDAL PIN", "FRONT SPOILER HOM. 2022", "SIDE POD KR RH/LH HOM. 2022", "FRONT FAIRING OM. 2025", "SET BODYWORKS COMPLETE 2025 (ONLY PLASTIC)", "O-RING REAR BRAKE CALIPER", "PISTON FOR REAR BRAKE CALIPER", "DUST COVER SEAL REAR BRAKE CALIPER", "SPACER M8 BLACK ANOD. FOR FUEL TANK OK/KZ/DD2", "STEERING WHEEL KR"], "moteur": ["Bougie", "Capuchon de bougie", "Démarreur", "Bouton noir", "Bouton rouge", "Batterie", "Embrayage", "Cloche 10", "Cloche 11", "Cloche 12", "Cloche 13"], "pneus": ["MG Jaune", "MG Rouge", "MG Pluie"], "produits": ["Dasty", "Brake Cleaner", "Microfibre", "Graisse de chaîne", "Graisse à roulement", "Éponge magique", "WD-40"], "transmission": ["Couronne", "Chaîne"]}}, {"id": "iameseriesbenelux", "name": "IAME Series Benelux", "short": "ISB", "start": "2027-00-5", "quickPairs": ["pneus"], "quick": {"chassis": ["@kr", "KIT AUTOCOLLANTS VDK", "SEAT A0", "SEAT A1", "SEAT A3", "SEAT B1", "SEAT B3", "SEAT BH3", "SEAT BH5", "SEAT C5", "SEAT C7", "SEAT D5", "SEAT D7", "PEDAL PIN", "FRONT SPOILER HOM. 2022", "SIDE POD KR RH/LH HOM. 2022", "FRONT FAIRING OM. 2025", "SET BODYWORKS COMPLETE 2025 (ONLY PLASTIC)", "O-RING REAR BRAKE CALIPER", "PISTON FOR REAR BRAKE CALIPER", "DUST COVER SEAL REAR BRAKE CALIPER", "SPACER M8 BLACK ANOD. FOR FUEL TANK OK/KZ/DD2", "STEERING WHEEL KR"], "moteur": ["Bougie", "Capuchon de bougie", "Démarreur", "Bouton noir", "Bouton rouge", "Batterie", "Embrayage", "Cloche 10", "Cloche 11", "Cloche 12", "Cloche 13"], "pneus": ["Komet Jaune", "Komet Rouge", "Komet Mini", "Komet Pluie", "Komet Mini Pluie"], "produits": ["Dasty", "Brake Cleaner", "Microfibre", "Graisse de chaîne", "Graisse à roulement", "Éponge magique", "WD-40"], "transmission": ["Couronne", "Chaîne"]}}, {"id": "eurocup", "name": "Euro Cup", "short": "EC", "start": "2027-00-6", "quickPairs": ["pneus"], "quick": {"chassis": ["@kr", "KIT AUTOCOLLANTS VDK", "SEAT A0", "SEAT A1", "SEAT A3", "SEAT B1", "SEAT B3", "SEAT BH3", "SEAT BH5", "SEAT C5", "SEAT C7", "SEAT D5", "SEAT D7", "PEDAL PIN", "FRONT SPOILER HOM. 2022", "SIDE POD KR RH/LH HOM. 2022", "FRONT FAIRING OM. 2025", "SET BODYWORKS COMPLETE 2025 (ONLY PLASTIC)", "O-RING REAR BRAKE CALIPER", "PISTON FOR REAR BRAKE CALIPER", "DUST COVER SEAL REAR BRAKE CALIPER", "SPACER M8 BLACK ANOD. FOR FUEL TANK OK/KZ/DD2", "STEERING WHEEL KR"], "moteur": ["Bougie", "Capuchon de bougie", "Démarreur", "Bouton noir", "Bouton rouge", "Batterie", "Embrayage", "Cloche 10", "Cloche 11", "Cloche 12", "Cloche 13"], "pneus": ["Komet Jaune", "Komet Rouge", "Komet Mini", "Komet Pluie", "Komet Mini Pluie"], "produits": ["Dasty", "Brake Cleaner", "Microfibre", "Graisse de chaîne", "Graisse à roulement", "Éponge magique", "WD-40"], "transmission": ["Couronne", "Chaîne"]}}, {"id": "wsktest", "name": "Official Collective Test La Conca", "parent": "wsk", "short": "CT", "flag": "it", "start": "2027-01-15"}, {"id": "wsksupermasters", "name": "Super Masters Series", "parent": "wsk", "short": "SMS"}, {"id": "wsksmsr1", "name": "Round 1 La Conca", "parent": "wsksupermasters", "short": "R1", "flag": "it", "dates": "21–24/01/2027", "start": "2027-01-21"}, {"id": "wsksmsr2", "name": "Round 2 Sarno", "parent": "wsksupermasters", "short": "R2", "flag": "it", "dates": "28–31/01/2027", "start": "2027-01-28"}, {"id": "wsksmsr3", "name": "Round 3 Viterbo", "parent": "wsksupermasters", "short": "R3", "flag": "it", "dates": "11–14/02/2027", "start": "2027-02-11"}, {"id": "wsksmsr4", "name": "Round 4 Franciacorta", "parent": "wsksupermasters", "short": "R4", "flag": "it", "dates": "25–28/02/2027", "start": "2027-02-25"}, {"id": "wsksmsr5", "name": "Round 5 Lonato", "parent": "wsksupermasters", "short": "R5", "flag": "it", "dates": "11–14/03/2027", "start": "2027-03-11"}, {"id": "wskopenmaster", "name": "Open Master Series", "parent": "wsk", "short": "OMS"}, {"id": "wskomsr1", "name": "Round 1 Lonato", "parent": "wskopenmaster", "short": "R1", "flag": "it", "dates": "01–04/04/2027", "start": "2027-04-01"}, {"id": "wskomsr2", "name": "Round 2 Franciacorta", "parent": "wskopenmaster", "short": "R2", "flag": "it", "dates": "29/04–02/05/2027", "start": "2027-04-29"}, {"id": "wskomsr3", "name": "Round 3 Viterbo", "parent": "wskopenmaster", "short": "R3", "flag": "it", "dates": "03–06/06/2027", "start": "2027-06-03"}, {"id": "wskfinalcup", "name": "Final Cup", "parent": "wsk", "short": "FC"}, {"id": "wskfcr1", "name": "Round 1 Viterbo", "parent": "wskfinalcup", "short": "R1", "flag": "it", "dates": "14–17/10/2027", "start": "2027-10-14"}, {"id": "wskfcr2", "name": "Round 2 Cremona", "parent": "wskfinalcup", "short": "R2", "flag": "it", "dates": "25–28/11/2027", "start": "2027-11-25"}, {"id": "wskfcr3", "name": "Round 3 Lonato", "parent": "wskfinalcup", "short": "R3", "flag": "it", "dates": "02–05/12/2027", "start": "2027-12-02"}, {"id": "cotfwinterseries", "name": "Winter Series", "parent": "championsofthefuture", "short": "WS", "start": "2027-01"}, {"id": "cotfwsr1", "name": "Round 1 Campillos", "parent": "cotfwinterseries", "short": "R1", "flag": "es"}, {"id": "cotfwsr2", "name": "Round 2 Zuera", "parent": "cotfwinterseries", "short": "R2", "flag": "es"}, {"id": "cotfwsr4", "name": "Round 3 Valencia", "parent": "cotfwinterseries", "short": "R3", "flag": "es"}, {"id": "cotfeuroseries", "name": "Euro Series", "parent": "championsofthefuture", "short": "ES", "start": "2027-04"}, {"id": "cotfesr1", "name": "Round 1 Zuera", "parent": "cotfeuroseries", "short": "R1", "flag": "es"}, {"id": "cotfesr2", "name": "Round 2 Silverstone", "parent": "cotfeuroseries", "short": "R2", "flag": "gb"}, {"id": "cotfesr3", "name": "Round 3 Genk", "parent": "cotfeuroseries", "short": "R3", "flag": "be"}, {"id": "cotfesr4", "name": "Round 4 Třinec", "parent": "cotfeuroseries", "short": "R4", "flag": "cz"}, {"id": "fiaecr1", "name": "Round 1 Zuera", "parent": "fiaeuropean", "short": "R1", "flag": "es"}, {"id": "fiaecr2", "name": "Round 2 Silverstone", "parent": "fiaeuropean", "short": "R2", "flag": "gb"}, {"id": "fiaecr3", "name": "Round 3 Genk", "parent": "fiaeuropean", "short": "R3", "flag": "be"}, {"id": "fiaecr4", "name": "Round 4 Třinec", "parent": "fiaeuropean", "short": "R4", "flag": "cz"}, {"id": "fiaeuropean", "name": "European Championship", "parent": "fia", "short": "EC"}, {"id": "fiaworld", "name": "World Championship", "parent": "fia", "short": "WC"}, {"id": "fiawcbahrein", "name": "Bahreïn", "parent": "fiaworld", "short": "BH", "flag": "bh"}, {"id": "ieswintercup", "name": "Winter Cup", "parent": "iameeuroseries", "short": "WC", "start": "2027-01"}, {"id": "ieseuroseries", "name": "Euro Series", "parent": "iameeuroseries", "short": "ES", "start": "2027-04"}, {"id": "iesworldfinals", "name": "IAME World Finals", "parent": "iameeuroseries", "short": "IWF", "start": "2027-10", "quickPairs": ["pneus"], "quick": {"pneus": ["Komet Jaune", "Komet Rouge", "Komet Mini", "Komet Pluie", "Komet Mini Pluie"]}}, {"id": "isbr1", "name": "Round 1 Mariembourg", "parent": "iameseriesbenelux", "short": "R1", "flag": "be"}, {"id": "isbr2", "name": "Round 2 Ostricourt", "parent": "iameseriesbenelux", "short": "R2", "flag": "fr"}, {"id": "isbr3", "name": "Round 3 Genk", "parent": "iameseriesbenelux", "short": "R3", "flag": "be"}, {"id": "isbr4", "name": "Round 4 Genk", "parent": "iameseriesbenelux", "short": "R4", "flag": "be"}, {"id": "isbr5", "name": "Round 5 Mariembourg", "parent": "iameseriesbenelux", "short": "R5", "flag": "be"}, {"id": "eurocuplemans", "name": "Euro Cup Le Mans", "parent": "eurocup", "short": "ECLM", "flag": "fr"}], "catalog": [{"id": "kr", "name": "KR Kart Republic Direct Drive", "chassis": ["ALU BRACKET EXHAUST SUPPORT", "EXHAUST SUPPORT COMPLETE OK / MINI", "EXHAUST SUPPORT (L) KR", "CHAIN GUARD SUPPORT KR", "FILTER SUPPORT", "SUPPORT KIT FOR CHAIN GUARD KR OK", "BRACKET FOR FILTER SUPPORT", "EXHAUST SUPPORT COMPLETE ROTAX", "ENGINE STOP BLACK ANOD. ALU (NO BOLT)", "ENGINE STOP BLACK ANOD. ALU COMPLETE", "NYLON CAP FOR ENGINE STOP THREADED BAR", "TORSION BAR LASER 30X285MM CHROME", "RIBBED TORSION BAR NYLON 30X285MM BLACK", "EXHAUST CRADLE", "FEET SUPPORT ALU COMPLETE", "THREADED BAR M10X90MM", "BOLT M6X25MM FOR FIXING \"L\" EXHAUST SUPPORT", "OR FOR WATER PUMP Ø 115MM", "ENGINE STOP BOLT", "FRAME PROTECTION KIT KR/FA (2 pcs.)", "CHAIN GUARD BLACK OK/MINI (ONLY PLASTIC)", "THREADED WASHER M6", "KIT SCREWS FOR CHAIN GUARD SUPPORT MINI/OK", "FOOTREST CENTRAL HOUSING", "SPRING FOR EXHAUST CRADLE", "CABLE ADJUSTER M6", "GAS CABLE", "GAS/CLUTCH CABLE SHEAT", "GAS CABLE CLAMP DOUBLE SCREW", "WATER PIPE RED KR", "OR FILTER", "SPROCKET CARRIER 50MM MG COMPLETE", "FLOATING SPROCKET CARRIER 50MM MG COMP.", "REAR AXLE BEARING 50MM (D.EST.80MM)", "SIDE BUMPER SPRING", "SCREW FOR BRAKE DISTRIBUTOR", "FUEL PIPE KR", "FLOOR TRAY ANTI-VIBRATION RUBBER", "GAS STOP", "FRONT STABILIZER NYLON BAR", "CLAMP FOR FRONT STABILIZER", "NUT WITH FLANGE M6 FOR CHAIN GUARD", "WASHER M10X20 Z.B.", "RUBBER WASHER M10X40 H.15 FOR EXHAUST HOLDER", "RUBBER WASHER M6", "NUMBER STICKER KR", "FLOOR TRAY KR1/2 CARBON", "ENGINE MOUNT FLAT MM30/32 OK/X30 MG. W/BRACKETS MM. 30", "ANGLED ENGINE MOUNT X30/ROTAX MM30/32 MG WITH BRACKETS MM. 30", "ENGINE MOUNT FLAT MM30/32 OK/X30 MG. NO BRACKETS", "ENGINE MOUNT ANGLED MM30/32 OK/X30 MG. NO BRACKETS", "ENGINE MOUNT FLAT MM30/32 OK/X30 MG. W/BRACKETS MM. 32", "ANGLED ENGINE MOUNT X30/ROTAX MM30/32 MG WITH BRACKETS MM. 32", "SCREW TCEI M10X35", "FORGED BEARING CARRIER ALU KR BRAKE/ENGINE SIDE ANOD. TITANIUM", "FORGED BRACKET FOR ENGINE MOUNT 32MM ERGAL BLACK", "FORGED BRACKET FOR ENGINE MOUNT 30MM ERGAL BLACK", "SPROCKET CARRIER 50MM KR OK ALL. BRONZE", "CLUTCH CABLE", "SPECIALE STEEL BRACKET 32-92", "REAR AXLE 50X2X1030MM MEDIUM", "REAR AXLE 50X2X1030MM SOFT", "REAR AXLE 50X2X1030MM HARD", "REAR AXLE 50X2X1030MM HH", "REAR AXLE 50X2X1030MM S1", "REAR AXLE 50X2X1030MM H1", "KEY 3 PINS D. 7,3MM 8X7X60 FOR AXLE 40 & 50MM", "GRAIN FOR REAR AXLE BEARING 30/40/50 MM", "REAR BUMPER BUSHING HIGH FOR TUBE 30MM BLACK ANOD.", "REAR BUMPER BUSHING HIGH FOR TUBE 32MM BLACK ANOD.", "REAR BUMPER RUBBER FOR TUBE 30MM", "REAR BUMPER RUBBER FOR TUBE 32MM", "REAR BUMPER MOUNTING KIT FOR 30MM TUBE", "REAR BUMPER MOUNTING KIT FOR 32MM TUBE", "UPPER FRONT BUMPER CHROME", "BOTTOM FRONT BUMPER CHROME", "LOWER BRACKET FOR FRONT FAIRING DYNAMICA 2021", "LOWER BRACKET \"Y\" KR FOR FRONT FAIRING 2021", "FRONT SPOILER WHITE HOM. 2022", "FRONT SPOILER BLACK HOM. 2022", "REAR SPOILER BLACK TRIS HOM. 2022 COMPL.", "SIDE POD KR RH/LH WHITE HOM. 2022", "SIDE POD KR RH/LH BLACK HOM. 2022", "SIDE POD SUPPORT RIGHT CHROME HOM. 2022", "SIDE POD SUPPORT LEFT CHROME HOM. 2022", "SIDE CAP FOR REAR SPOILER 2022 BLACK", "REAR SPOILER HOM. 2022 BLACK", "REAR BUMPER BUSHING LOW BLACK ANOD.", "CLAMP FOR FRONT SPOILER", "FIXING KIT FOR REAR SPOILER CIK FIA (NO SCREWS)", "CIK-FIA SUPPORT KIT FOR FRONT SPOILER COMPL.", "FIXED SUPPORT KIT FOR FRONT SPOILER COMPL.", "BRACKET FOR REAR SPOILER FLAT", "BRACKET FOR REAR SPOILER VERTICAL", "REAR BUMPER FIXING BOLT M10X140MM", "BRACKET FOR FIXING FRONT SPOILER COMPL.", "KIT 2 PLATES CIK-FIA FOR FIXING FRONT SPOILER", "ANODIZED ALU COUNTERSUNK WASHER D20", "FRONT FAIRING WHITE OM. 2025", "FRONT FAIRING BLACK OM. 2025", "SET BODYWORKS COMPLETE WHITE 2025 (ONLY PLASTIC)", "SET BODYWORKS COMPLETE BLACK 2025 (ONLY PLASTIC)", "UPPER BRACKET RIGHT FOR FRONT FAIRING DYNAMICA 2025", "UPPER BRACKET LEFT FOR FRONT FAIRING DYNAMICA 2025", "REAR SPOILER CIK 2026 BLACK COMPL.", "FIXING KIT FOR REAR SPOILER CIK FIA 2026 (NO SCREWS)", "SET WHEELS 130/180 OXY RAIN", "FRONT WHEEL 130 OXY", "REAR WHEEL 180 OXY 6F", "SET 2 FRONT WHEELS 132MM MG WHITE", "SET 2 REAR WHEELS 212MM MG WHITE", "SET WHEELS 130/212 OXY", "SET WHEELS 132-212 MG WHITE", "O RING FOR SAFETY SCREW FOR WHEELS", "SAFETY SCREW + OR FOR WHEELS", "SAFETY SCREW FOR WHEELS", "REAR WHEEL 212 OXY", "COPPER FLANGED NUT M8 ESA 10MM", "SET 2 FRONT WHEEL 132MM MG WHITE L.P.", "SET 2 REAR WHEEL 212MM MAGNESIUM WHITE L.P", "SET 2 REAR WHEEL 185MM MG WHITE L.P.", "SET OF WHEELS 132/185 MG WHITE L.P. RAIN", "SET OF WHEELS 132/212 MG WHITE L.P.", "O-RING REAR BRAKE CALIPER (NEW) 2021", "O-RING MASTER CYLINDER (NEW)", "BRAKE ROD 395MM COMPLETE OK", "REAR BRAKE DISC 180X17,5 (NEW) OK", "BRAKE PAD FIXING PIN (NEW)", "OVERHAUL KIT FOR MASTER CYLINDER (NEW)", "KIT CAP FOR MASTER CYLINDER TANK (NEW)", "MASTER CYLINDER CONIC SPRING (NEW)", "50MM DISC CARRIER WITH FLOATING ADAPTER COMPLETE WITH BOLTS (NEW)", "DUST COVER (NEW)", "REAR BRAKE PAD RED (NEW)", "BRAKE PAD PIN (NEW)", "PISTON FOR REAR BRAKE CALIPER (NEW) 2021", "PISTON FOR MASTER CYLINDER", "REAR BRAKE DISC 180X17,5 OK WITH 50MM FLOAT.DISC CARRIER (NEW)", "BLEEDER FOR REAR CALIPER (NEW)", "FLOATING ADAPTER FOR REAR BRAKE DISC (NEW)", "BUSHING FOR FLOATING DISK CARRIER COMPL. (NEW)", "BUSHING FOR FLOATING DISK CARRIER (NEW)", "ANELLO TENUTA PARAPOLVERE PINZA POST. (NEW) 2021", "REAR BRAKE CALIPER COMPL. (NEW) 2022", "MASTER CYLINDER (NEW) 2022", "REAR BRAKE CALIPER SUPPORT (NEW) 2022", "OVERHAUL KIT FOR REAR BRAKE CALIPER (NEW) 2022", "O-RING REAR BRAKE CALIPER (NEW) 2022", "OR DUST COVER REAR BRAKE CALIPER (NEW) 2022", "50MM DISC CARRIER ALUMINIUM", "PISTON FOR REAR BRAKE CALIPER (NEW) 2022", "BARRA M6 X ASTA FRENO MM395 OK NUDA", "REAR BRAKE TUBE (NEW)", "SECURITY BRAKE CABLE COMPLETE WITH FORK", "THREADED BAR M6 (1 MT)", "NUT CONELOCK ATB M6", "GRAIN M5X5 DIN 914 WITH EDGE", "STUB AXLE SPACER D.25 L=10MM BLACK ANOD.", "STUB AXLE SPACER D.25 L=20MM BLACK ANOD.", "STUB AXLE SPACER D.25 L=5MM BLACK ANOD.", "STUB AXLE BUSHING FOR TRACK ROD", "STEERING WHEEL HUB OK/DD2/MINI INCL. REG. BLACK", "STUB AXLE RIGHT COMPL.", "STUB AXLE LEFT COMPL.", "TRACK ROD 270MM BLACK ANOD.", "TRACK ROD 275MM BLACK COMPL.UNIBALL/NUTS", "GRAIN M5X25 FOR CASTER ADJUSTMENT", "STEERING WHEEL COLUMN CHROME", "SPHERE FOR ECCENTRIC M10", "STUB AXLE SPACER 14-25 OK - STEERING HUB STOP", "KING PIN D10 M8 L80", "STEERING WHEEL KR OK/KZ/DD2 (345)", "STEERING WHEEL KR OK/KZ/DD2 2024", "SPACER FOR STUB AXLE M10 H=2MM Z.B.", "STUB AXLE BUSHING H=24MM M10", "BEARING STUB AXLE 6000 ZZ 26X10X8", "CURVED SPACER STUB FOR AXLE M10", "ECCENTRIC \"EASY\" BASE BLACK ANOD.", "ECCENTRIC \"EASY\" ADJUSTABLE NUT", "ECCENTRIC \"EASY\" CASTER CAMBER M10 COMPLETE", "ECCENTRIC FOR STUB AXLE 3° SPHERE M10 LOWER COMPLETE", "ECCENTRIC FOR STUB AXLE 0° SPHERE M10 LOWER COMPLETE", "KIT STUB AXLE SPACERS L=40MM DIAM=10MM", "STEERING COLUMN LOCKING COLLAR BLACK ANOD. COMPL.", "ECCENTRIC STUB AXLE 0 DEGREES", "CURVED WASHER FOR STUB AXLE", "SPECIAL IRON WASHER FOR STUB AXLE SPACER", "SEEGER 22MM FOR STEERING WHEEL COLUMN UNIBALL", "STEERING COLUMN SUPPORT WITH 2 HOLES BLACK", "UNIBALL RIGHT MALE M8", "UNIBALL LEFT MALE M8", "UNIBALL FOR STEERING WHEEL COLUMN M8", "ECCENTRIC STUB AXLE 3 DEGREES", "NUT M8 RIGHT FOR UNIBALL", "NUT M8 LEFT FOR UNIBALL", "SCREW TSEI M4X6 (EASY CASTER)", "ECCENTRIC \"EASY\" CASTER/CAMBER", "STUB AXLE RIGHT COMPL. 11°", "STUB AXLE LEFT COMPL. 11°", "SUPPORT FOR BACK CONTROL PEDAL", "BACK CONTROL PEDAL W/SUPPORT", "SUPPORT FOR BACK CONTROL PEDAL LONG", "GAS PEDAL SPRING", "BRAKE PEDAL SPRING", "GAS PEDAL COMPLETE", "BRAKE PEDAL COMPLETE", "PEDAL STOP LOWER (GAS/BRAKE)", "PEDAL BODY", "BUSH WITH ROLLERS AND M8 HOLE FOR PEDAL", "SMALL COLUMN STOP-PEDAL", "AXIAL CAGE WITH ROLLERS/M8 HOLE FOR PEDAL", "WASHER M8 (THICKNESS 1MM) FOR PEDAL", "WASHER M8 (THICKNESS 2,5MM) FOR PEDAL", "PEDAL PIN BLACK ANOD.", "PEDAL PIN ANOD. TITANIUM", "HEEL PLATE FOR BACK CONTROL PEDAL", "GAS CABLE SUPPORT FOR BACK CONTROL PEDAL", "FRONT HUB Ø25-93 OK COMPLETE", "FRONT HUB 25X90 ALUMINIUM ANOD. BRONZE", "REAR HUB Ø50-98", "REAR HUB LONG Ø50-108", "BEARING 61905ZZ", "REAR HUB 50X90 ALUMINIUM ANOD. BRONZE", "REAR HUB MG SHORT Ø 50-78", "GRAIN M6 FOR HUB", "STUD BOLT M8X35 FOR HUB", "REAR HUB Ø50-98 MACHINED", "SPACER M8 ANOD. BLACK FOR TANK OK/KZ/DD2 2023", "FUEL TANK 9,0 LT. OK-OKJ 2024", "DIP-PIPE FOR FUEL TANK - BRASS", "PLASTIC CONNECTOR FOR FUEL TANK DIP-PIPE", "PLASTIC CONNECTOR FOR FUEL TANK VENT", "SPACER M8 BLACK ANOD. FOR FUEL TANK OK/KZ/DD2 2024", "FUEL TANK CAP BLACK", "RING FOR PLASTIC CONNECTOR FOR FUEL TANK", "ORING FOR FUEL TANK SPACER", "RECOVERY TANK", "RECOVERY TANK WITH CAP", "RECOVERY TANK CAP", "SEAT JECKO SILVER CLOSEDGE D7", "SEAT JECKO SILVER CLOSEDGE D5", "SEAT JECKO SILVER CLOSEDGE C7", "SEAT JECKO SILVER CLOSEDGE C5", "SEAT JECKO SILVER CLOSEDGE BH5", "SEAT JECKO SILVER CLOSEDGE BH3", "SEAT JECKO SILVER CLOSEDGE B3", "SEAT JECKO SILVER CLOSEDGE B1", "SEAT JECKO SILVER STANDARD D7", "SEAT JECKO SILVER STANDARD D5", "SEAT JECKO SILVER STANDARD C7", "SEAT JECKO SILVER STANDARD C5", "SEAT JECKO SILVER STANDARD BH5", "SEAT JECKO SILVER STANDARD BH3", "SEAT JECKO SILVER STANDARD B3", "SEAT JECKO SILVER STANDARD B1", "SEAT JECKO SILVER STANDARD A3", "SEAT JECKO SILVER STANDARD A1", "SEAT JECKO SILVER STANDARD A0", "EXTRA SEAT SUPPORT 250MM OVAL CHROME", "EXTRA SEAT SUPPORT 280MM OVAL CHROME", "PLASTIC SPACER 10MM FOR SEAT", "FLANGED NUT ATB M8 H=11MM", "ALU WASHER M8X45 (SEAT SPACER)", "ALU WASHER M8X60 (SEAT SPACER)", "SCREW TSEI M8X35", "SCREW TSEI M8X80", "COUNTERSUNK WASHER FOR SEAT M8 BLACK ANOD.", "NUT ATB M10 HIGH H=12,3MM", "NUT ATB M14 LOW H=14MM", "NUT ATB M6 HIGH H=7,8MM", "NUT ATB M6 LOW H=6MM", "NUT ATB M8 HIGH H=10,6MM", "NUT ATB M8 LOW H=8,5MM", "NUT WITH FLANGE ATB M6 H=9MM", "NUT WITH FLANGE M10 CH17 H=10MM", "NUT M10 MEDIUM H=8MM", "NUT M6 MEDIUM H=5MM", "NUT M8 HIGH RIGHT H=8MM", "WASHER M10X40", "WASHER M8X16", "WASHER M8X24", "COUNTERSUNK WASHER M6 ALU BLACK", "COUNTERSUNK WASHER M8 ALU BLACK", "COUNTERSUNK WASHER M8", "SCREW TBEI M4X6 BLACK", "SCREW WITH FLANGE TBEI M6X16", "SCREW TBEI M6X20", "SCREW TBEI M8X16", "SCREW WITH FLANGE TBEI M8X16", "SCREW TBEI M8X30", "SCREW TBEI M8X40", "SCREW TCEI M4X8", "SCREW TCEI M6X20 (FOR BRAKE DISC BUSHING)", "SCREW TCEI M6X35", "SCREW TCEI M6X70", "SCREW TCEI M8X30", "SCREW TCEI M8X35", "SCREW TCEI M8X40", "SCREW TCEI M8X45", "SCREW TCEI M8X65", "HEX HEAD SCREW M8X20 WITH FLANGE", "SCREW TSEI M6X20", "SCREW TSEI M6X25", "SCREW TSEI M6X30", "SCREW TSEI M8X30", "SCREW TSEI M8X40", "SCREW TSEI M8X55", "SCREW TCEI M6X30 Z.B."], "hidden": ["NUT ATB M10 HIGH H=12,3MM", "NUT ATB M14 LOW H=14MM", "NUT ATB M6 HIGH H=7,8MM", "NUT ATB M6 LOW H=6MM", "NUT ATB M8 HIGH H=10,6MM", "NUT ATB M8 LOW H=8,5MM", "NUT WITH FLANGE ATB M6 H=9MM", "FLANGED NUT ATB M8 H=11MM", "NUT WITH FLANGE M10 CH17 H=10MM", "NUT M10 MEDIUM H=8MM", "NUT M6 MEDIUM H=5MM", "NUT M8 HIGH RIGHT H=8MM", "WASHER M10X40", "WASHER M8X16", "WASHER M8X24", "COUNTERSUNK WASHER M6 ALU BLACK", "COUNTERSUNK WASHER M8 ALU BLACK", "COUNTERSUNK WASHER M8", "SCREW TBEI M4X6 BLACK", "SCREW WITH FLANGE TBEI M6X16", "SCREW TBEI M6X20", "SCREW TBEI M8X16", "SCREW WITH FLANGE TBEI M8X16", "SCREW TBEI M8X30", "SCREW TBEI M8X40", "SCREW TCEI M4X8", "SCREW TCEI M6X20 (FOR BRAKE DISC BUSHING)", "SCREW TCEI M6X35", "SCREW TCEI M6X70", "SCREW TCEI M8X30", "SCREW TCEI M8X35", "SCREW TCEI M8X40", "SCREW TCEI M8X45", "SCREW TCEI M8X65", "HEX HEAD SCREW M8X20 WITH FLANGE", "SCREW TSEI M6X20", "SCREW TSEI M6X25", "SCREW TSEI M6X30", "SCREW TSEI M8X30", "SCREW TSEI M8X35", "SCREW TSEI M8X40", "SCREW TSEI M8X55", "SCREW TSEI M8X80", "SCREW TCEI M6X30 Z.B.", "SCREW TCEI M10X35", "SEAT JECKO SILVER CLOSEDGE D7", "SEAT JECKO SILVER CLOSEDGE D5", "SEAT JECKO SILVER CLOSEDGE C7", "SEAT JECKO SILVER CLOSEDGE C5", "SEAT JECKO SILVER CLOSEDGE BH5", "SEAT JECKO SILVER CLOSEDGE BH3", "SEAT JECKO SILVER CLOSEDGE B3", "SEAT JECKO SILVER CLOSEDGE B1", "SEAT JECKO SILVER STANDARD D7", "SEAT JECKO SILVER STANDARD D5", "SEAT JECKO SILVER STANDARD C7", "SEAT JECKO SILVER STANDARD C5", "SEAT JECKO SILVER STANDARD BH5", "SEAT JECKO SILVER STANDARD BH3", "SEAT JECKO SILVER STANDARD B3", "SEAT JECKO SILVER STANDARD B1", "SEAT JECKO SILVER STANDARD A3", "SEAT JECKO SILVER STANDARD A1", "SEAT JECKO SILVER STANDARD A0", "PEDAL PIN BLACK ANOD.", "PEDAL PIN ANOD. TITANIUM", "FRONT SPOILER WHITE HOM. 2022", "FRONT SPOILER BLACK HOM. 2022", "SIDE POD KR RH/LH WHITE HOM. 2022", "SIDE POD KR RH/LH BLACK HOM. 2022", "FRONT FAIRING WHITE OM. 2025", "FRONT FAIRING BLACK OM. 2025", "SET BODYWORKS COMPLETE WHITE 2025 (ONLY PLASTIC)", "SET BODYWORKS COMPLETE BLACK 2025 (ONLY PLASTIC)", "O-RING REAR BRAKE CALIPER (NEW) 2021", "O-RING REAR BRAKE CALIPER (NEW) 2022", "PISTON FOR REAR BRAKE CALIPER (NEW) 2021", "PISTON FOR REAR BRAKE CALIPER (NEW) 2022", "ANELLO TENUTA PARAPOLVERE PINZA POST. (NEW) 2021", "OR DUST COVER REAR BRAKE CALIPER (NEW) 2022", "SPACER M8 ANOD. BLACK FOR TANK OK/KZ/DD2 2023", "SPACER M8 BLACK ANOD. FOR FUEL TANK OK/KZ/DD2 2024", "FIXING KIT FOR REAR SPOILER CIK FIA 2026 (NO SCREWS)", "STEERING WHEEL KR OK/KZ/DD2 (345)", "STEERING WHEEL KR OK/KZ/DD2 2024"]}]}</script>
+<script>
+{
+const CATS=["Moteur","Pneus","Châssis","Transmission","Produits"];
+const CK={moteur:"Moteur",pneus:"Pneus",chassis:"Châssis",transmission:"Transmission",produits:"Produits"};
+const CSHORT={moteur:"M",pneus:"P",chassis:"C",transmission:"T",produits:"PR"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>countTxt(+n||0,false);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fdate=s=>{if(!s)return"";const[y,m,d]=s.split("-");return d+"/"+m+"/"+y.slice(2)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const initials=n=>String(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const COLS=["pilots","champs","pieces","catalog","active"];
+
+const D={pilots:[],champs:[],pieces:[],catalog:[],active:[]};
+let isAdmin=false;try{isAdmin=localStorage.getItem("kart_admin")==="1"}catch(e){}
+let curK=null,cur=null,curC=null,cat=CATS[0],editing=null,store=null,undoFn=null,tTimer=0;
+
+/* ---------- storage: shared db, or this device only ---------- */
+function makeLocal(){
+  COLS.forEach(k=>{try{D[k]=JSON.parse(localStorage.getItem("kart_"+k)||"[]")}catch(e){D[k]=[]}});
+  const w=k=>{try{localStorage.setItem("kart_"+k,JSON.stringify(D[k]))}catch(e){}render()};
+  return{
+    put(col,id,data){const a=D[col];const i=a.findIndex(x=>x.id===id);const o={...data,id};i<0?a.push(o):a[i]=o;w(col);return Promise.resolve()},
+    del(col,id){D[col]=D[col].filter(x=>x.id!==id);w(col);return Promise.resolve()}
+  };
+}
+function makeDb(db){
+  const snap=s=>s.docs.map(d=>({...d.data(),id:d.id}));
+  let got=0;const timer=setTimeout(()=>{if(got<COLS.length)setStatus("Les données ne répondent pas encore… vérifie la connexion.")},10000);
+  const seen={};
+  const done=(k,s)=>{if(!s.metadata.fromCache&&!seen[k]){seen[k]=1;if(++got>=COLS.length){clearTimeout(timer);setStatus("Données partagées avec l'équipe — à jour.")}}};
+  const fail=()=>{clearTimeout(timer);setStatus("Connexion aux données perdue. Recharge la page plus tard.")};
+  COLS.forEach(k=>db.collection(k).onSnapshot(s=>{D[k]=snap(s);done(k,s);render()},fail));
+  return{
+    put:(col,id,data)=>db.collection(col).doc(id).set(data),
+    del:(col,id)=>db.collection(col).doc(id).delete()
+  };
+}
+function setStatus(t){$("status").dataset.fr=t;$("status").textContent=T(t)}
+function saveErr(e){
+  const c=e&&e.code;
+  flash(T(c==="invalid_argument"?"Tu n'as pas le droit de modifier ces données.":c==="quota_exceeded"?"Stockage plein : supprime d'anciennes pièces.":"Échec de l'enregistrement, réessaie."));
+}
+
+/* ---------- navigation: #pilote-<id>  /  #pilote-<id>-<champ> ---------- */
+function route(){
+  const m=location.hash.match(/^#pilote-([a-z0-9]+)(?:-([a-z0-9]+))?(?:-(moteur|pneus|chassis|transmission|produits))?$/);
+  const np=m?m[1]:null,nc=m&&m[2]?m[2]:null,nk=m&&m[3]?m[3]:null;
+  if(nk)cat=CK[nk];
+  if(np!==cur||nc!==curC||nk!==curK){cur=np;curC=nc;curK=nk;$("qs").value="";editing=null;$("form").reset();$("fDate").value=today();$("fQty").value=1;$("fMsg").textContent="";$("q").value="";$("fc").value="";setForm();window.scrollTo(0,0)}
+  render();
+}
+function go(p,c,k){if(p)location.hash="pilote-"+p+(c?"-"+c:"")+(c&&k?"-"+k:"");else{history.replaceState(null,"",location.pathname+location.search);route()}}
+window.addEventListener("hashchange",route);
+
+/* ---------- rendering ---------- */
+const chain=id=>{const out=[];let c=D.champs.find(x=>x.id===id),n=0;while(c&&n++<8){out.unshift(c);c=c.parent&&D.champs.find(x=>x.id===c.parent)}return out};
+const startOf=(c,n=0)=>{if(c.start)return String(c.start);if(n>6)return"";const k=D.champs.filter(x=>x.parent===c.id).map(x=>startOf(x,n+1)).filter(Boolean).sort();return k[0]||""};
+const byDate=a=>[...a].sort((x,y)=>{const a1=startOf(x),b1=startOf(y);if(a1&&b1&&a1!==b1)return a1<b1?-1:1;if(a1&&!b1)return-1;if(b1&&!a1)return 1;return String(x.name).localeCompare(String(y.name),"fr",{numeric:true})});
+const byName=a=>[...a].sort((x,y)=>String(x.name).localeCompare(String(y.name),"fr"));
+const cost=p=>+p.qty||0;
+function bars(el,items){const mx=Math.max(1,...items.map(i=>i[1]));el.innerHTML=items.length?items.map(([n,v])=>`<div class="bar"><span class="nm">${esc(n)}</span><div class="tr"><div class="fl" style="width:${(v/mx*100).toFixed(1)}%"></div></div><span class="num">${esc(eur(v))}</span></div>`).join(""):`<div class="empty" style="padding:12px">Rien à afficher.</div>`}
+function byCat(list){const o={};list.forEach(p=>{o[p.cat]=(o[p.cat]||0)+cost(p)});return Object.entries(o).sort((a,b)=>b[1]-a[1])}
+let lang="fr";try{lang=localStorage.getItem("kart_lang")||"fr"}catch(e){}
+const EN={"Avec quel pilote travaillez-vous ?":"Which driver are you working with?","Quelle catégorie ?":"Which category?","Quelle course ?":"Which race?","Quelle série ?":"Which series?","Quel championnat ?":"Which championship?","Ajouter un pilote":"Add a driver","Ajouter une série":"Add a series","Ajouter un championnat":"Add a championship","← Tous les pilotes":"← All drivers","← Championnats":"← Championships","← Catégories":"← Categories","Aucune prise":"None taken","Renommer le pilote":"Rename driver","Renommer le championnat":"Rename championship","Annuler":"Undo","Moteur":"Engine","Pneus":"Tyres","Châssis":"Chassis","Transmission":"Transmission","Produits":"Products","Chargement…":"Loading…","Pilote introuvable":"Driver not found","Introuvable":"Not found","Données partagées avec l'équipe — à jour.":"Data shared with the team — up to date.","Les données ne répondent pas encore… vérifie la connexion.":"Data not responding yet… check the connection.","Connexion aux données perdue. Recharge la page plus tard.":"Lost connection to the data. Reload the page later.","Mode hors ligne : données gardées sur cet appareil seulement.":"Offline mode: data kept on this device only.","Connexion aux données…":"Connecting to data…","Tu n'as pas le droit de modifier ces données.":"You are not allowed to change this data.","Stockage plein : supprime d'anciennes pièces.":"Storage full: delete old parts.","Échec de l'enregistrement, réessaie.":"Saving failed, try again.","Ce pilote ou ce championnat n'existe plus.":"This driver or championship no longer exists.","Rechercher une pièce…":"Search a part…","Aucune pièce trouvée.":"No part found.","à enregistrer":"to save","Enregistré ✓":"Saved ✓","Changements non enregistrés":"Unsaved changes","Tu as des pièces ajoutées ou retirées qui ne sont pas encore enregistrées.":"Some parts you added or removed are not saved yet.","Enregistrer":"Save","Abandonner":"Discard","← Retour":"← Back","Total":"Total","Sauvegarde créée ✓":"Backup created ✓","Sauvegarde impossible.":"Backup failed.","Fichier de sauvegarde invalide.":"Invalid backup file.","Restaurer la sauvegarde ?":"Restore the backup?","Toutes les données actuelles de cet appareil seront remplacées par celles de la sauvegarde.":"All current data on this device will be replaced by the backup.","Restaurer":"Restore","Sauvegarde restaurée ✓":"Backup restored ✓","Fiche en cours":"Sheet in progress","Télécharger la fiche":"Download the sheet","Téléchargement indisponible ici.":"Download not available here.","Impossible de préparer le PDF (connexion ?).":"Could not prepare the PDF (connection?).","Fiche du":"Sheet of","Fiche téléchargée ✓":"Sheet downloaded ✓","Ouvre l'appli dans un navigateur pour télécharger.":"Open the app in a browser to download.","Téléchargement impossible.":"Download failed.","Dernier enregistrement annulé":"Last save undone","↶ Annuler le dernier enregistrement":"↶ Undo last save","Afficher le code":"Show code","Masquer le code":"Hide code","Code administrateur":"Admin code","Entre le code pour activer le mode admin.":"Enter the code to turn on admin mode.","Activer":"Activate","Code incorrect.":"Wrong code.","Mode admin":"Admin mode","Mode admin ✓":"Admin mode ✓","Mode admin activé":"Admin mode on","Mode admin désactivé":"Admin mode off","Retirer une pièce":"Remove one part","Rien n'a encore été pris pour cette course.":"Nothing taken yet for this race."};
+const T=s=>lang==="en"&&EN[s]||s;
+const TNMAP=[["Graisse de chaîne","Chain grease"],["Graisse à roulement","Bearing grease"],["Éponge magique","Magic sponge"],["Microfibre","Microfibre cloth"],["Chaîne","Chain"],["Couronne","Sprocket"],["Capuchon de bougie","Spark plug cap"],["Bougie","Spark plug"],["Démarreur","Starter"],["Bouton noir","Black button"],["Bouton rouge","Red button"],["Batterie","Battery"],["Embrayage","Clutch"],["Cloche","Clutch drum"],["Pluie","Wet"],["Jaune","Yellow"],["Rouge","Red"],["Bahreïn","Bahrain"],["KIT AUTOCOLLANTS VDK","Sticker kit"],["BARRA M6 X ASTA FRENO MM395 OK NUDA","M6 BAR FOR BRAKE ROD 395MM OK BARE"],["SPECIALE STEEL BRACKET","SPECIAL STEEL BRACKET"],["BLACK TRIS HOM. 2022 COMPL.","COMPLETE (3 PIECES)"],["NUMBER STICKER KR","NUMBER STICKER"],["50X2X1030MM HARD","50X2X1030MM H"],["50X2X1030MM MEDIUM","50X2X1030MM M"],["50X2X1030MM SOFT","50X2X1030MM S"]];
+const TN=n=>{if(lang!=="en")return String(n);let r=String(n);for(const[a,b]of TNMAP)r=r.split(a).join(b);return r};
+const KRFR={"STEERING WHEEL KR":"Volant KR","O-RING REAR BRAKE CALIPER":"Joint torique étrier de frein arrière","PISTON FOR REAR BRAKE CALIPER":"Piston étrier de frein arrière","DUST COVER SEAL REAR BRAKE CALIPER":"Joint cache-poussière étrier arrière","SPACER M8 BLACK ANOD. FOR FUEL TANK OK/KZ/DD2":"Entretoise M8 anodisée noire pour réservoir OK/KZ/DD2","PEDAL PIN": "Axe de pédale", "FRONT SPOILER HOM. 2022": "Bumper", "SIDE POD KR RH/LH HOM. 2022": "Pontons D/G", "FRONT FAIRING OM. 2025": "Naseau", "SET BODYWORKS COMPLETE 2025 (ONLY PLASTIC)": "Kit carrosserie complet (plastique seul)", "ALU BRACKET EXHAUST SUPPORT": "Patte alu support d'échappement", "EXHAUST SUPPORT COMPLETE OK / MINI": "Support d'échappement complet OK / Mini", "EXHAUST SUPPORT (L) KR": "Support d'échappement (L) KR", "CHAIN GUARD SUPPORT KR": "Support carter de chaîne KR", "FILTER SUPPORT": "Support de filtre", "SUPPORT KIT FOR CHAIN GUARD KR OK": "Kit support carter de chaîne KR OK", "BRACKET FOR FILTER SUPPORT": "Patte pour support de filtre", "EXHAUST SUPPORT COMPLETE ROTAX": "Support d'échappement complet Rotax", "ENGINE STOP BLACK ANOD. ALU (NO BOLT)": "Butée moteur alu anodisé noir (sans vis)", "ENGINE STOP BLACK ANOD. ALU COMPLETE": "Butée moteur alu anodisé noir complète", "NYLON CAP FOR ENGINE STOP THREADED BAR": "Capuchon nylon pour tige filetée butée moteur", "TORSION BAR LASER 30X285MM CHROME": "Barre de torsion laser 30x285 mm chromée", "RIBBED TORSION BAR NYLON 30X285MM BLACK": "Barre de torsion nylon nervurée 30x285 mm noire", "EXHAUST CRADLE": "Berceau d'échappement", "FEET SUPPORT ALU COMPLETE": "Repose-pieds alu complet", "THREADED BAR M10X90MM": "Tige filetée M10x90 mm", "BOLT M6X25MM FOR FIXING \"L\" EXHAUST SUPPORT": "Vis M6x25 mm pour support d'échappement en L", "OR FOR WATER PUMP Ø 115MM": "Joint torique pompe à eau Ø 115 mm", "ENGINE STOP BOLT": "Vis de butée moteur", "FRAME PROTECTION KIT KR/FA (2 pcs.)": "Kit protection de cadre KR/FA (2 pcs)", "CHAIN GUARD BLACK OK/MINI (ONLY PLASTIC)": "Carter de chaîne noir OK/Mini (plastique seul)", "THREADED WASHER M6": "Rondelle filetée M6", "KIT SCREWS FOR CHAIN GUARD SUPPORT MINI/OK": "Kit vis pour support carter de chaîne Mini/OK", "FOOTREST CENTRAL HOUSING": "Logement central repose-pieds", "SPRING FOR EXHAUST CRADLE": "Ressort de berceau d'échappement", "CABLE ADJUSTER M6": "Tendeur de câble M6", "GAS CABLE": "Câble d'accélérateur", "GAS/CLUTCH CABLE SHEAT": "Gaine de câble accélérateur/embrayage", "GAS CABLE CLAMP DOUBLE SCREW": "Serre-câble accélérateur double vis", "WATER PIPE RED KR": "Durite d'eau rouge KR", "OR FILTER": "Joint torique de filtre", "SPROCKET CARRIER 50MM MG COMPLETE": "Porte-couronne 50 mm magnésium complet", "FLOATING SPROCKET CARRIER 50MM MG COMP.": "Porte-couronne flottant 50 mm magnésium complet", "REAR AXLE BEARING 50MM (D.EST.80MM)": "Roulement d'axe arrière 50 mm (Ø ext. 80 mm)", "SIDE BUMPER SPRING": "Ressort de ponton latéral", "SCREW FOR BRAKE DISTRIBUTOR": "Vis pour répartiteur de frein", "FUEL PIPE KR": "Durite d'essence KR", "FLOOR TRAY ANTI-VIBRATION RUBBER": "Caoutchouc anti-vibration de fond plat", "GAS STOP": "Butée d'accélérateur", "FRONT STABILIZER NYLON BAR": "Barre stabilisatrice avant nylon", "CLAMP FOR FRONT STABILIZER": "Collier pour barre stabilisatrice avant", "NUT WITH FLANGE M6 FOR CHAIN GUARD": "Écrou à embase M6 pour carter de chaîne", "WASHER M10X20 Z.B.": "Rondelle M10x20 zinguée", "RUBBER WASHER M10X40 H.15 FOR EXHAUST HOLDER": "Rondelle caoutchouc M10x40 h.15 pour support d'échappement", "RUBBER WASHER M6": "Rondelle caoutchouc M6", "NUMBER STICKER KR": "Autocollant numéro", "FLOOR TRAY KR1/2 CARBON": "Fond plat KR1/2 carbone", "ENGINE MOUNT FLAT MM30/32 OK/X30 MG. W/BRACKETS MM. 30": "Support moteur plat 30/32 mm OK/X30 magnésium avec pattes 30 mm", "ANGLED ENGINE MOUNT X30/ROTAX MM30/32 MG WITH BRACKETS MM. 30": "Support moteur incliné X30/Rotax 30/32 mm magnésium avec pattes 30 mm", "ENGINE MOUNT FLAT MM30/32 OK/X30 MG. NO BRACKETS": "Support moteur plat 30/32 mm OK/X30 magnésium sans pattes", "ENGINE MOUNT ANGLED MM30/32 OK/X30 MG. NO BRACKETS": "Support moteur incliné 30/32 mm OK/X30 magnésium sans pattes", "ENGINE MOUNT FLAT MM30/32 OK/X30 MG. W/BRACKETS MM. 32": "Support moteur plat 30/32 mm OK/X30 magnésium avec pattes 32 mm", "ANGLED ENGINE MOUNT X30/ROTAX MM30/32 MG WITH BRACKETS MM. 32": "Support moteur incliné X30/Rotax 30/32 mm magnésium avec pattes 32 mm", "FORGED BEARING CARRIER ALU KR BRAKE/ENGINE SIDE ANOD. TITANIUM": "Palier forgé alu KR côté frein/moteur anodisé titane", "FORGED BRACKET FOR ENGINE MOUNT 32MM ERGAL BLACK": "Patte forgée support moteur 32 mm ergal noir", "FORGED BRACKET FOR ENGINE MOUNT 30MM ERGAL BLACK": "Patte forgée support moteur 30 mm ergal noir", "SPROCKET CARRIER 50MM KR OK ALL. BRONZE": "Porte-couronne 50 mm KR OK alu bronze", "CLUTCH CABLE": "Câble d'embrayage", "SPECIALE STEEL BRACKET 32-92": "Patte acier spéciale 32-92", "REAR AXLE 50X2X1030MM MEDIUM": "Axe arrière 50x2x1030 mm M", "REAR AXLE 50X2X1030MM SOFT": "Axe arrière 50x2x1030 mm S", "REAR AXLE 50X2X1030MM HARD": "Axe arrière 50x2x1030 mm H", "REAR AXLE 50X2X1030MM HH": "Axe arrière 50x2x1030 mm HH", "REAR AXLE 50X2X1030MM S1": "Axe arrière 50x2x1030 mm S1", "REAR AXLE 50X2X1030MM H1": "Axe arrière 50x2x1030 mm H1", "KEY 3 PINS D. 7,3MM 8X7X60 FOR AXLE 40 & 50MM": "Clavette 3 ergots Ø 7,3 mm 8x7x60 pour axe 40 et 50 mm", "GRAIN FOR REAR AXLE BEARING 30/40/50 MM": "Vis sans tête pour roulement d'axe 30/40/50 mm", "REAR BUMPER BUSHING HIGH FOR TUBE 30MM BLACK ANOD.": "Douille haute pare-chocs arrière tube 30 mm anodisée noire", "REAR BUMPER BUSHING HIGH FOR TUBE 32MM BLACK ANOD.": "Douille haute pare-chocs arrière tube 32 mm anodisée noire", "REAR BUMPER RUBBER FOR TUBE 30MM": "Caoutchouc pare-chocs arrière tube 30 mm", "REAR BUMPER RUBBER FOR TUBE 32MM": "Caoutchouc pare-chocs arrière tube 32 mm", "REAR BUMPER MOUNTING KIT FOR 30MM TUBE": "Kit fixation pare-chocs arrière tube 30 mm", "REAR BUMPER MOUNTING KIT FOR 32MM TUBE": "Kit fixation pare-chocs arrière tube 32 mm", "UPPER FRONT BUMPER CHROME": "Barre de bumper supérieure chromée", "BOTTOM FRONT BUMPER CHROME": "Barre de bumper inférieure chromée", "LOWER BRACKET FOR FRONT FAIRING DYNAMICA 2021": "Patte inférieure de naseau Dynamica", "LOWER BRACKET \"Y\" KR FOR FRONT FAIRING 2021": "Patte inférieure en Y de naseau", "FRONT SPOILER WHITE HOM. 2022": "Spoiler avant blanc", "FRONT SPOILER BLACK HOM. 2022": "Spoiler avant noir", "REAR SPOILER BLACK TRIS HOM. 2022 COMPL.": "Pare-chocs arrière complet (3 pièces)", "SIDE POD KR RH/LH WHITE HOM. 2022": "Pontons KR D/G blancs", "SIDE POD KR RH/LH BLACK HOM. 2022": "Pontons KR D/G noirs", "SIDE POD SUPPORT RIGHT CHROME HOM. 2022": "Support de ponton droit chromé", "SIDE POD SUPPORT LEFT CHROME HOM. 2022": "Support de ponton gauche chromé", "SIDE CAP FOR REAR SPOILER 2022 BLACK": "Embout latéral pare-chocs arrière noir", "REAR SPOILER HOM. 2022 BLACK": "Pare-chocs arrière", "REAR BUMPER BUSHING LOW BLACK ANOD.": "Douille basse pare-chocs arrière anodisée noire", "CLAMP FOR FRONT SPOILER": "Collier de bumper", "FIXING KIT FOR REAR SPOILER CIK FIA (NO SCREWS)": "Kit fixation pare-chocs arrière CIK-FIA (sans vis)", "CIK-FIA SUPPORT KIT FOR FRONT SPOILER COMPL.": "Kit support de bumper CIK-FIA complet", "FIXED SUPPORT KIT FOR FRONT SPOILER COMPL.": "Kit support fixe de bumper complet", "BRACKET FOR REAR SPOILER FLAT": "Patte pare-chocs arrière plate", "BRACKET FOR REAR SPOILER VERTICAL": "Patte pare-chocs arrière verticale", "REAR BUMPER FIXING BOLT M10X140MM": "Vis de fixation pare-chocs arrière M10x140 mm", "BRACKET FOR FIXING FRONT SPOILER COMPL.": "Patte de fixation de bumper complète", "KIT 2 PLATES CIK-FIA FOR FIXING FRONT SPOILER": "Kit 2 plaques CIK-FIA fixation bumper", "ANODIZED ALU COUNTERSUNK WASHER D20": "Rondelle fraisée alu anodisé Ø 20", "FRONT FAIRING WHITE OM. 2025": "Face avant blanche", "FRONT FAIRING BLACK OM. 2025": "Face avant noire", "SET BODYWORKS COMPLETE WHITE 2025 (ONLY PLASTIC)": "Kit carrosserie complet blanc (plastique seul)", "SET BODYWORKS COMPLETE BLACK 2025 (ONLY PLASTIC)": "Kit carrosserie complet noir (plastique seul)", "UPPER BRACKET RIGHT FOR FRONT FAIRING DYNAMICA 2025": "Patte supérieure droite de naseau Dynamica", "UPPER BRACKET LEFT FOR FRONT FAIRING DYNAMICA 2025": "Patte supérieure gauche de naseau Dynamica", "REAR SPOILER CIK 2026 BLACK COMPL.": "Pare-chocs arrière CIK complet", "FIXING KIT FOR REAR SPOILER CIK FIA 2026 (NO SCREWS)": "Kit fixation pare-chocs arrière CIK-FIA 2026 (sans vis)", "SET WHEELS 130/180 OXY RAIN": "Jeu de jantes 130/180 OXY pluie", "FRONT WHEEL 130 OXY": "Jante avant 130 OXY", "REAR WHEEL 180 OXY 6F": "Jante arrière 180 OXY 6 trous", "SET 2 FRONT WHEELS 132MM MG WHITE": "Jeu de 2 jantes avant 132 mm magnésium blanches", "SET 2 REAR WHEELS 212MM MG WHITE": "Jeu de 2 jantes arrière 212 mm magnésium blanches", "SET WHEELS 130/212 OXY": "Jeu de jantes 130/212 OXY", "SET WHEELS 132-212 MG WHITE": "Jeu de jantes 132/212 magnésium blanches", "O RING FOR SAFETY SCREW FOR WHEELS": "Joint torique pour gripster", "SAFETY SCREW + OR FOR WHEELS": "Gripster + joint", "SAFETY SCREW FOR WHEELS": "Gripster", "REAR WHEEL 212 OXY": "Jante arrière 212 OXY", "COPPER FLANGED NUT M8 ESA 10MM": "Écrou cuivre à embase M8 hexagonal 10 mm", "SET 2 FRONT WHEEL 132MM MG WHITE L.P.": "Jeu de 2 jantes avant 132 mm magnésium blanches L.P.", "SET 2 REAR WHEEL 212MM MAGNESIUM WHITE L.P": "Jeu de 2 jantes arrière 212 mm magnésium blanches L.P.", "SET 2 REAR WHEEL 185MM MG WHITE L.P.": "Jeu de 2 jantes arrière 185 mm magnésium blanches L.P.", "SET OF WHEELS 132/185 MG WHITE L.P. RAIN": "Jeu de jantes 132/185 magnésium blanches L.P. pluie", "SET OF WHEELS 132/212 MG WHITE L.P.": "Jeu de jantes 132/212 magnésium blanches L.P.", "O-RING REAR BRAKE CALIPER (NEW) 2021": "Joint torique étrier de frein arrière (new) 2021", "O-RING MASTER CYLINDER (NEW)": "Joint torique maître-cylindre (new)", "BRAKE ROD 395MM COMPLETE OK": "Tige de frein 395 mm complète OK", "REAR BRAKE DISC 180X17,5 (NEW) OK": "Disque de frein arrière 180x17,5 (new) OK", "BRAKE PAD FIXING PIN (NEW)": "Goupille de fixation plaquettes (new)", "OVERHAUL KIT FOR MASTER CYLINDER (NEW)": "Kit de révision maître-cylindre (new)", "KIT CAP FOR MASTER CYLINDER TANK (NEW)": "Kit bouchon réservoir maître-cylindre (new)", "MASTER CYLINDER CONIC SPRING (NEW)": "Ressort conique maître-cylindre (new)", "50MM DISC CARRIER WITH FLOATING ADAPTER COMPLETE WITH BOLTS (NEW)": "Porte-disque 50 mm avec adaptateur flottant et vis (new)", "DUST COVER (NEW)": "Cache-poussière (new)", "REAR BRAKE PAD RED (NEW)": "Plaquettes de frein arrière rouges (new)", "BRAKE PAD PIN (NEW)": "Goupille de plaquettes (new)", "PISTON FOR REAR BRAKE CALIPER (NEW) 2021": "Piston étrier de frein arrière (new) 2021", "PISTON FOR MASTER CYLINDER": "Piston de maître-cylindre", "REAR BRAKE DISC 180X17,5 OK WITH 50MM FLOAT.DISC CARRIER (NEW)": "Disque de frein arrière 180x17,5 OK avec porte-disque flottant 50 mm (new)", "BLEEDER FOR REAR CALIPER (NEW)": "Purgeur étrier arrière (new)", "FLOATING ADAPTER FOR REAR BRAKE DISC (NEW)": "Adaptateur flottant disque de frein arrière (new)", "BUSHING FOR FLOATING DISK CARRIER COMPL. (NEW)": "Douille porte-disque flottant complète (new)", "BUSHING FOR FLOATING DISK CARRIER (NEW)": "Douille porte-disque flottant (new)", "ANELLO TENUTA PARAPOLVERE PINZA POST. (NEW) 2021": "Joint cache-poussière étrier arrière (new) 2021", "REAR BRAKE CALIPER COMPL. (NEW) 2022": "Étrier de frein arrière complet (new)", "MASTER CYLINDER (NEW) 2022": "Maître-cylindre (new)", "REAR BRAKE CALIPER SUPPORT (NEW) 2022": "Support étrier de frein arrière (new)", "OVERHAUL KIT FOR REAR BRAKE CALIPER (NEW) 2022": "Kit de révision étrier arrière (new)", "O-RING REAR BRAKE CALIPER (NEW) 2022": "Joint torique étrier de frein arrière (new) 2022", "OR DUST COVER REAR BRAKE CALIPER (NEW) 2022": "Joint cache-poussière étrier arrière (new) 2022", "50MM DISC CARRIER ALUMINIUM": "Porte-disque 50 mm aluminium", "PISTON FOR REAR BRAKE CALIPER (NEW) 2022": "Piston étrier de frein arrière (new) 2022", "BARRA M6 X ASTA FRENO MM395 OK NUDA": "Tige M6 pour tige de frein 395 mm OK nue", "REAR BRAKE TUBE (NEW)": "Durite de frein arrière (new)", "SECURITY BRAKE CABLE COMPLETE WITH FORK": "Câble de sécurité de frein complet avec chape", "THREADED BAR M6 (1 MT)": "Tige filetée M6 (1 m)", "NUT CONELOCK ATB M6": "Écrou autobloquant Conelock M6", "GRAIN M5X5 DIN 914 WITH EDGE": "Vis sans tête M5x5 DIN 914 à téton", "STUB AXLE SPACER D.25 L=10MM BLACK ANOD.": "Entretoise de fusée Ø 25 L=10 mm anodisée noire", "STUB AXLE SPACER D.25 L=20MM BLACK ANOD.": "Entretoise de fusée Ø 25 L=20 mm anodisée noire", "STUB AXLE SPACER D.25 L=5MM BLACK ANOD.": "Entretoise de fusée Ø 25 L=5 mm anodisée noire", "STUB AXLE BUSHING FOR TRACK ROD": "Douille de fusée pour biellette", "STEERING WHEEL HUB OK/DD2/MINI INCL. REG. BLACK": "Moyeu de volant OK/DD2/Mini réglable noir", "STUB AXLE RIGHT COMPL.": "Fusée droite complète", "STUB AXLE LEFT COMPL.": "Fusée gauche complète", "TRACK ROD 270MM BLACK ANOD.": "Biellette de direction 270 mm anodisée noire", "TRACK ROD 275MM BLACK COMPL.UNIBALL/NUTS": "Biellette de direction 275 mm noire complète (rotules/écrous)", "GRAIN M5X25 FOR CASTER ADJUSTMENT": "Vis sans tête M5x25 réglage de chasse", "STEERING WHEEL COLUMN CHROME": "Colonne de direction chromée", "SPHERE FOR ECCENTRIC M10": "Rotule pour excentrique M10", "STUB AXLE SPACER 14-25 OK - STEERING HUB STOP": "Entretoise de fusée 14-25 OK - butée de moyeu", "KING PIN D10 M8 L80": "Pivot de fusée Ø 10 M8 L80", "STEERING WHEEL KR OK/KZ/DD2 (345)": "Volant KR OK/KZ/DD2 (345)", "STEERING WHEEL KR OK/KZ/DD2 2024": "Volant KR OK/KZ/DD2", "SPACER FOR STUB AXLE M10 H=2MM Z.B.": "Entretoise de fusée M10 h=2 mm zinguée", "STUB AXLE BUSHING H=24MM M10": "Douille de fusée h=24 mm M10", "BEARING STUB AXLE 6000 ZZ 26X10X8": "Roulement de fusée 6000 ZZ 26x10x8", "CURVED SPACER STUB FOR AXLE M10": "Entretoise courbe de fusée M10", "ECCENTRIC \"EASY\" BASE BLACK ANOD.": "Base d'excentrique Easy anodisée noire", "ECCENTRIC \"EASY\" ADJUSTABLE NUT": "Écrou réglable excentrique Easy", "ECCENTRIC \"EASY\" CASTER CAMBER M10 COMPLETE": "Excentrique Easy chasse/carrossage M10 complet", "ECCENTRIC FOR STUB AXLE 3° SPHERE M10 LOWER COMPLETE": "Excentrique de fusée 3° rotule M10 inférieur complet", "ECCENTRIC FOR STUB AXLE 0° SPHERE M10 LOWER COMPLETE": "Excentrique de fusée 0° rotule M10 inférieur complet", "KIT STUB AXLE SPACERS L=40MM DIAM=10MM": "Kit entretoises de fusée L=40 mm Ø 10 mm", "STEERING COLUMN LOCKING COLLAR BLACK ANOD. COMPL.": "Bague de blocage colonne de direction anodisée noire complète", "ECCENTRIC STUB AXLE 0 DEGREES": "Excentrique de fusée 0°", "CURVED WASHER FOR STUB AXLE": "Rondelle courbe de fusée", "SPECIAL IRON WASHER FOR STUB AXLE SPACER": "Rondelle acier spéciale pour entretoise de fusée", "SEEGER 22MM FOR STEERING WHEEL COLUMN UNIBALL": "Circlip 22 mm pour rotule de colonne de direction", "STEERING COLUMN SUPPORT WITH 2 HOLES BLACK": "Support de colonne de direction 2 trous noir", "UNIBALL RIGHT MALE M8": "Rotule mâle droite M8", "UNIBALL LEFT MALE M8": "Rotule mâle gauche M8", "UNIBALL FOR STEERING WHEEL COLUMN M8": "Rotule de colonne de direction M8", "ECCENTRIC STUB AXLE 3 DEGREES": "Excentrique de fusée 3°", "NUT M8 RIGHT FOR UNIBALL": "Écrou M8 droit pour rotule", "NUT M8 LEFT FOR UNIBALL": "Écrou M8 gauche pour rotule", "SCREW TSEI M4X6 (EASY CASTER)": "Vis TSEI M4x6 (Easy Caster)", "ECCENTRIC \"EASY\" CASTER/CAMBER": "Excentrique Easy chasse/carrossage", "STUB AXLE RIGHT COMPL. 11°": "Fusée droite complète 11°", "STUB AXLE LEFT COMPL. 11°": "Fusée gauche complète 11°", "SUPPORT FOR BACK CONTROL PEDAL": "Support de pédale arrière", "BACK CONTROL PEDAL W/SUPPORT": "Pédale arrière avec support", "SUPPORT FOR BACK CONTROL PEDAL LONG": "Support de pédale arrière long", "GAS PEDAL SPRING": "Ressort de pédale d'accélérateur", "BRAKE PEDAL SPRING": "Ressort de pédale de frein", "GAS PEDAL COMPLETE": "Pédale d'accélérateur complète", "BRAKE PEDAL COMPLETE": "Pédale de frein complète", "PEDAL STOP LOWER (GAS/BRAKE)": "Butée de pédale inférieure (accélérateur/frein)", "PEDAL BODY": "Corps de pédale", "BUSH WITH ROLLERS AND M8 HOLE FOR PEDAL": "Douille à rouleaux trou M8 pour pédale", "SMALL COLUMN STOP-PEDAL": "Petite colonnette butée de pédale", "AXIAL CAGE WITH ROLLERS/M8 HOLE FOR PEDAL": "Cage axiale à rouleaux trou M8 pour pédale", "WASHER M8 (THICKNESS 1MM) FOR PEDAL": "Rondelle M8 (1 mm) pour pédale", "WASHER M8 (THICKNESS 2,5MM) FOR PEDAL": "Rondelle M8 (2,5 mm) pour pédale", "PEDAL PIN BLACK ANOD.": "Axe de pédale anodisé noir", "PEDAL PIN ANOD. TITANIUM": "Axe de pédale anodisé titane", "HEEL PLATE FOR BACK CONTROL PEDAL": "Talonnière pour pédale arrière", "GAS CABLE SUPPORT FOR BACK CONTROL PEDAL": "Support câble d'accélérateur pour pédale arrière", "FRONT HUB Ø25-93 OK COMPLETE": "Moyeu avant Ø 25-93 OK complet", "FRONT HUB 25X90 ALUMINIUM ANOD. BRONZE": "Moyeu avant 25x90 alu anodisé bronze", "REAR HUB Ø50-98": "Moyeu arrière Ø 50-98", "REAR HUB LONG Ø50-108": "Moyeu arrière long Ø 50-108", "BEARING 61905ZZ": "Roulement 61905ZZ", "REAR HUB 50X90 ALUMINIUM ANOD. BRONZE": "Moyeu arrière 50x90 alu anodisé bronze", "REAR HUB MG SHORT Ø 50-78": "Moyeu arrière magnésium court Ø 50-78", "GRAIN M6 FOR HUB": "Vis sans tête M6 pour moyeu", "STUD BOLT M8X35 FOR HUB": "Goujon M8x35 pour moyeu", "REAR HUB Ø50-98 MACHINED": "Moyeu arrière Ø 50-98 usiné", "SPACER M8 ANOD. BLACK FOR TANK OK/KZ/DD2 2023": "Entretoise M8 anodisée noire pour réservoir OK/KZ/DD2 2023", "FUEL TANK 9,0 LT. OK-OKJ 2024": "Réservoir d'essence 9,0 L OK-OKJ", "DIP-PIPE FOR FUEL TANK - BRASS": "Plongeur de réservoir - laiton", "PLASTIC CONNECTOR FOR FUEL TANK DIP-PIPE": "Raccord plastique pour plongeur de réservoir", "PLASTIC CONNECTOR FOR FUEL TANK VENT": "Raccord plastique pour mise à l'air du réservoir", "SPACER M8 BLACK ANOD. FOR FUEL TANK OK/KZ/DD2 2024": "Entretoise M8 anodisée noire pour réservoir OK/KZ/DD2 2024", "FUEL TANK CAP BLACK": "Bouchon de réservoir noir", "RING FOR PLASTIC CONNECTOR FOR FUEL TANK": "Bague pour raccord plastique de réservoir", "ORING FOR FUEL TANK SPACER": "Joint torique pour entretoise de réservoir", "RECOVERY TANK": "Réservoir de récupération", "RECOVERY TANK WITH CAP": "Réservoir de récupération avec bouchon", "RECOVERY TANK CAP": "Bouchon de réservoir de récupération", "EXTRA SEAT SUPPORT 250MM OVAL CHROME": "Support de siège supplémentaire 250 mm ovale chromé", "EXTRA SEAT SUPPORT 280MM OVAL CHROME": "Support de siège supplémentaire 280 mm ovale chromé", "PLASTIC SPACER 10MM FOR SEAT": "Entretoise plastique 10 mm pour siège", "ALU WASHER M8X45 (SEAT SPACER)": "Rondelle alu M8x45 (entretoise de siège)", "ALU WASHER M8X60 (SEAT SPACER)": "Rondelle alu M8x60 (entretoise de siège)", "COUNTERSUNK WASHER FOR SEAT M8 BLACK ANOD.": "Rondelle fraisée de siège M8 anodisée noire", "KIT AUTOCOLLANTS VDK": "Kit déco"};
+const DN=n=>(lang==="fr"?(KRFR[n]||(/^SEAT /.test(n)?"Siège "+n.slice(5):String(n))):TN(n)).replace(/\s*\(new\)/ig,"").replace(/\s*\b20[12]\d\b/g,"").replace(/\s{2,}/g," ").trim();
+const AXR={HH:1,HARD:2,H1:3,MEDIUM:4,S1:5,SOFT:6};
+const SK=n=>{const m=String(n).match(/^(REAR AXLE 50X2X1030MM) (HH|HARD|H1|MEDIUM|S1|SOFT)$/);return m?DN(n).replace(/\s\S+$/,"")+" "+AXR[m[2]]:DN(n)};
+const countTxt=(k,taken)=>lang==="en"?k+(taken?" taken":k>1?" parts":" part"):k+" pièce"+(k>1?"s":"")+(taken?" prise"+(k>1?"s":""):"");
+function setLang(l){lang=l;try{localStorage.setItem("kart_lang",l)}catch(e){}document.documentElement.lang=l;$("tUndo").textContent=T("Annuler");render()}
+const pName2=n=>{const w=String(n).trim().split(/\s+/);return w.length>1?esc(w[0])+"<br>"+esc(w.slice(1).join(" ")):esc(n)};
+const pnStyle=n=>{const L=Math.max(...String(n).trim().split(/\s+/).map(x=>x.length));return L>12?' style="font-size:20px;overflow-wrap:normal"':L>9?' style="font-size:24px;overflow-wrap:normal"':' style="overflow-wrap:normal"'};
+const FLAGS={es:"linear-gradient(#c60b1e 0 25%,#ffc400 25% 75%,#c60b1e 75%)",be:"linear-gradient(90deg,#000 0 33.3%,#fdda24 33.3% 66.6%,#ef3340 66.6%)",it:"linear-gradient(90deg,#009246 0 33.3%,#fff 33.3% 66.6%,#ce2b37 66.6%)",fr:"linear-gradient(90deg,#0055a4 0 33.3%,#fff 33.3% 66.6%,#ef4135 66.6%)",nl:"linear-gradient(#ae1c28 0 33.3%,#fff 33.3% 66.6%,#21468b 66.6%)"};
+const svgFlag=v=>"center/cover no-repeat url(data:image/svg+xml,"+encodeURIComponent(v)+")";
+FLAGS.gb=svgFlag('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30" preserveAspectRatio="none"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="2"/><path d="M30,0 V30 M0,15 H60" stroke="#fff" stroke-width="10"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></svg>');
+FLAGS.bh=svgFlag('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 30" preserveAspectRatio="none"><rect width="50" height="30" fill="#CE1126"/><path d="M0,0 H12 L20,3 L12,6 L20,9 L12,12 L20,15 L12,18 L20,21 L12,24 L20,27 L12,30 H0 Z" fill="#fff"/></svg>');
+FLAGS.pl="linear-gradient(#fff 0 50%,#dc143c 50%)";
+FLAGS.se=svgFlag('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 10" preserveAspectRatio="none"><rect width="16" height="10" fill="#006AA7"/><rect x="5" width="2" height="10" fill="#FECC00"/><rect y="4" width="16" height="2" fill="#FECC00"/></svg>');
+FLAGS.cz=svgFlag('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6 4" preserveAspectRatio="none"><rect width="6" height="2" fill="#fff"/><rect y="2" width="6" height="2" fill="#D7141A"/><path d="M0,0 L3,2 L0,4 Z" fill="#11457E"/></svg>');
+const LOGOS={eurocup:{src:"logos/eurocup.png",bg:"transparent",w:100,h:34},iameseriesbenelux:{src:"logos/isb.png",bg:"transparent",w:83,h:56},iameeuroseries:{src:"logos/ies.png",bg:"transparent",w:100,h:33},fia:{src:"logos/fia.png",bg:"#012f64",w:100,h:41},wsk:{src:"logos/wsk.png",bg:"#000"},championsofthefuture:{src:"logos/cotf.png",bg:"#213260",w:100,h:22}};
+function plate(id,name,attr,nb,last,short,flag,dates){const ini=short||initials(name);const fl=FLAGS[flag];const lg=attr==="data-champ"&&LOGOS[id];return `<button class="plate slim${lg&&lg.w?" wide":""}" ${attr}="${esc(id)}"><div class="top">${lg?`<span class="ini clogo" style="background:${lg.bg};${lg.w?"width:"+lg.w+"px;":""}${lg.h?"height:"+lg.h+"px;":""}"><img src="${lg.src}" alt=""></span>`:fl?`<span class="ini flag" role="img" aria-label="Drapeau" style="background:${fl}"></span>`:`<span class="ini" style="${ini.length>2?"font-size:"+(ini.length>3?16:19)+"px":""}">${esc(ini)}</span>`}<span class="nm"${attr==="data-open"?pnStyle(name):""}>${attr==="data-open"?pName2(name):(m=>m?`<small class="rnd">${esc(m[1])}</small>${esc(m[2])}`:esc(name))(String(name).match(/^(Round\s*\d+)\s+(.+)$/i))}${dates?`<small class="rnd dt">${esc(dates)}</small>`:""}</span></div>${true?"":`<div class="bot"><div><small>Pièces prises</small><b class="num">${esc(nb||0)}</b></div><div style="text-align:right"><small>${last?"Dernière : "+esc(fdate(last)):"Rien noté"}</small></div></div>`}</button>`}
+function stats(list,key){const nb={},last={};list.forEach(x=>{const k=x[key];nb[k]=(nb[k]||0)+cost(x);if(!last[k]||x.date>last[k])last[k]=x.date});return{nb,last}}
+
+const pend={},lastSave={};
+const sheetLocked=()=>{if(isAdmin||!cur||!curC)return false;const a=activeOf(cur);return !!(a&&a.champ===curC)};
+const activeOf=pid=>{const a=D.active.find(x=>x.id===pid);if(!a)return null;const c=D.champs.find(y=>y.id===a.champ);if(!c||D.champs.some(y=>y.parent===c.id))return null;if(!D.pieces.some(x=>x.pilot===pid&&x.champ===a.champ))return null;return a};
+async function undoLast(){const ck=ctxKey(),L=lastSave[ck];if(!L)return;delete lastSave[ck];
+  try{for(const u of L.undo.reverse()){if(u.del)await store.del("pieces",u.del);else if(u.put)await store.put("pieces",u.put,u.body)}flash(T("Dernier enregistrement annulé"))}catch(e){saveErr(e)}render()}
+const ctxKey=()=>cur+"|"+curC+"|"+curK;
+const pendCount=()=>Object.values(pend[ctxKey()]||{}).reduce((a,v)=>a+Math.abs(v),0);
+let saving=false;
+async function savePending(){
+  if(saving)return;const ck=ctxKey(),P=pend[ck];if(!P)return;saving=true;$("sbSave").disabled=true;
+  const undo=[];let added=0;
+  try{
+    for(const [n,dl] of Object.entries(P)){
+      if(dl>0){const nid=uid();await store.put("pieces",nid,{pilot:cur,champ:curC,cat:CK[curK],piece:n,qty:dl,date:today(),event:"",note:"",at:Date.now()});undo.push({del:nid});added+=dl}
+      else if(dl<0){let rem=-dl;const rows=D.pieces.filter(x=>x.pilot===cur&&x.champ===curC&&x.cat===CK[curK]&&x.piece===n).sort((a,b)=>(b.at||0)-(a.at||0));
+        for(const r of rows){if(rem<=0)break;const q=+r.qty||1,{id,...body}=r;undo.push({put:id,body});if(q<=rem){await store.del("pieces",id);rem-=q}else{await store.put("pieces",id,{...body,qty:q-rem});rem=0}}}
+      delete P[n];
+    }
+    delete pend[ck];lastSave[ck]={undo,added};
+    if(added>0){const a=D.active.find(x=>x.id===cur);if(!a||a.champ!==curC){try{await store.put("active",cur,{champ:curC,at:Date.now()})}catch(e){}}}flash(T("Enregistré ✓"));
+  }catch(e){saveErr(e)}
+  saving=false;$("sbSave").disabled=false;render();
+}
+function openRecap(){
+  const p=D.pilots.find(x=>x.id===cur),c=D.champs.find(x=>x.id===curC);if(!p||!c)return;
+  const mine=D.pieces.filter(x=>x.pilot===cur&&x.champ===curC);
+  $("rTitle").textContent=p.name;$("rSub").textContent=chain(c.id).map(x=>TN(x.name)).join(" — ");
+  $("rBack").textContent=T("← Retour");$("rDl").textContent="⬇ "+T("Télécharger la fiche");
+  const order=Object.values(CK);
+  const html=order.map(cn=>{const rows=mine.filter(x=>x.cat===cn);if(!rows.length)return"";const agg={};rows.forEach(x=>{agg[x.piece]=(agg[x.piece]||0)+cost(x)});
+    return `<h2>${esc(T(cn))}</h2>`+Object.entries(agg).sort((a,b)=>SK(a[0]).localeCompare(SK(b[0]),lang)).map(([n,q])=>`<div class="rr"><span>${esc(DN(n))}</span><b>× ${esc(q)}</b><button type="button" class="rm" data-rm1="${esc(n)}" data-rcat="${esc(cn)}" aria-label="${esc(T("Retirer une pièce"))}">−</button></div>`).join("")}).join("");
+  const tot=mine.reduce((a,x)=>a+cost(x),0);
+  $("rBody").innerHTML=html?html+`<div class="rtot"><span>${esc(T("Total"))}</span><span>${esc(countTxt(tot,true))}</span></div>`:`<p style="color:#555">${esc(T("Rien n'a encore été pris pour cette course."))}</p>`;
+  $("recap").hidden=false;$("recap").scrollTop=0;
+}
+function setAdmin(v){isAdmin=v;try{localStorage.setItem("kart_admin",v?"1":"0")}catch(e){}flash(T(v?"Mode admin activé":"Mode admin désactivé"));render()}
+const EYE='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>';
+const EYEOFF='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+function askAdmin(){
+  $("dTitle").textContent=T("Code administrateur");
+  $("dBody").innerHTML=`<label for="pinIn">${esc(T("Entre le code pour activer le mode admin."))}</label><div class="pinw"><input id="pinIn" type="password" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button type="button" id="pinEye" class="eye" aria-label="${esc(T("Afficher le code"))}" aria-pressed="false">${EYE}</button></div><p class="hint" id="pinMsg"></p>`;
+  $("dYes").textContent=T("Activer");
+  dAction=async()=>{
+    const h=await sha256($("pinIn").value.trim().toUpperCase());
+    if(h!==PIN_HASH){$("pinMsg").textContent=T("Code incorrect.");$("pinMsg").style.color="var(--red2)";throw{code:"pin"}}
+    closeDlg();setAdmin(true);
+  };
+  $("dlg").hidden=false;setTimeout(()=>$("pinIn").focus(),30);
+}
+let jspdfP=null;
+function loadPdf(){if(window.jspdf)return Promise.resolve(window.jspdf);if(jspdfP)return jspdfP;
+  jspdfP=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="jspdf.umd.min.js";sc.onload=()=>res(window.jspdf);sc.onerror=()=>{jspdfP=null;rej(new Error("load"))};document.head.appendChild(sc)});return jspdfP}
+const pdfTxt=t=>String(t).replace(/[\u2212\u2013]/g,"-").replace(/[\u2018\u2019]/g,"'").normalize("NFC").split("").map(ch=>{if(ch.charCodeAt(0)<256||"—€".includes(ch))return ch;const b=ch.normalize("NFD")[0];return b&&b.charCodeAt(0)<256?b:""}).join("");
+async function downloadRecap(){
+  const p=D.pilots.find(x=>x.id===cur),c=D.champs.find(x=>x.id===curC);if(!p||!c)return;
+  let lib;try{lib=await loadPdf()}catch(e){flash(T("Impossible de préparer le PDF (connexion ?)."));return}
+  const doc=new lib.jsPDF({unit:"mm",format:"a4"});
+  const course=chain(c.id).map(x=>TN(x.name)).join(" — ");
+  const mine=D.pieces.filter(x=>x.pilot===cur&&x.champ===curC);
+  let y=20;doc.setFillColor(19,48,110);doc.rect(0,0,210,12,"F");
+  doc.setFont("helvetica","bold");doc.setFontSize(22);doc.text(pdfTxt(p.name),15,y+8);y+=16;
+  doc.setFont("helvetica","normal");doc.setFontSize(12);doc.text(pdfTxt(course),15,y);y+=6;
+  doc.setTextColor(110);doc.text(pdfTxt(T("Fiche du")+" "+fdate(today())),15,y);doc.setTextColor(0);y+=10;
+  for(const cn of Object.values(CK)){const rows=mine.filter(x=>x.cat===cn);if(!rows.length)continue;const agg={};rows.forEach(x=>{agg[x.piece]=(agg[x.piece]||0)+cost(x)});
+    if(y>265){doc.addPage();y=20}
+    doc.setFont("helvetica","bold");doc.setFontSize(14);doc.setTextColor(19,48,110);doc.text(pdfTxt(T(cn)),15,y);doc.setDrawColor(19,48,110);doc.line(15,y+2,195,y+2);doc.setTextColor(0);y+=9;
+    doc.setFont("helvetica","normal");doc.setFontSize(11);
+    for(const [n,q] of Object.entries(agg).sort((a,b)=>SK(a[0]).localeCompare(SK(b[0]),lang))){if(y>280){doc.addPage();y=20}
+      const lines=doc.splitTextToSize(pdfTxt(DN(n)),160);doc.text(lines,15,y);doc.text("x "+q,195,y,{align:"right"});y+=6*lines.length;}
+    y+=4}
+  const tot=mine.reduce((a,x)=>a+cost(x),0);if(y>275){doc.addPage();y=20}
+  doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text(pdfTxt(T("Total")),15,y+4);doc.text(pdfTxt(countTxt(tot,true)),195,y+4,{align:"right"});
+  const fn=("Fiche "+p.name+" "+chain(c.id).map(x=>x.name).join(" ")).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ._-]/g,"").replace(/\s+/g," ").trim()+".pdf";
+  try{await saveFile(fn,doc.output("blob"),"application/pdf");flash(T("Fiche téléchargée ✓"));const a=D.active.find(x=>x.id===cur);if(a&&a.champ===curC){try{await store.del("active",cur)}catch(e){}}}
+  catch(e){const k=e&&e.code;if(k==="declined")return;flash(T(k==="host_unavailable"?"Ouvre l'appli dans un navigateur pour télécharger.":"Téléchargement impossible."))}
+}
+const PIN_HASH="2f0b805bd8b32d702dd6e15fd3b73183146ffe3d82dd96ed48cb6f13acd9b147";
+async function sha256(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function saveFile(name,blob,type){
+  const file=new File([blob],name,{type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==="AbortError")throw{code:"declined"};}}
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+async function exportBackup(){
+  const data={app:"pieces-vdk",exportedAt:new Date().toISOString()};COLS.forEach(k=>data[k]=D[k]);
+  const d=new Date(),nm="Sauvegarde pieces VDK "+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+".json";
+  try{await saveFile(nm,new Blob([JSON.stringify(data)],{type:"application/json"}),"application/json");flash(T("Sauvegarde créée ✓"))}catch(e){if(!(e&&e.code==="declined"))flash(T("Sauvegarde impossible."))}
+}
+function importBackup(file){
+  const r=new FileReader();r.onload=()=>{let data;try{data=JSON.parse(r.result)}catch(e){flash(T("Fichier de sauvegarde invalide."));return}
+    if(!data||data.app!=="pieces-vdk"||!Array.isArray(data.pilots)){flash(T("Fichier de sauvegarde invalide."));return}
+    $("dTitle").textContent=T("Restaurer la sauvegarde ?");
+    $("dBody").innerHTML=`<p>${esc(T("Toutes les données actuelles de cet appareil seront remplacées par celles de la sauvegarde."))}</p>`;
+    $("dYes").textContent=T("Restaurer");
+    dAction=async()=>{COLS.forEach(k=>{D[k]=Array.isArray(data[k])?data[k]:[];try{localStorage.setItem("kart_"+k,JSON.stringify(D[k]))}catch(e){}});flash(T("Sauvegarde restaurée ✓"));render()};
+    $("dlg").hidden=false};
+  r.readAsText(file);
+}
+function leaveAsk(next){
+  $("dTitle").textContent=T("Changements non enregistrés");
+  $("dBody").innerHTML=`<p>${esc(T("Tu as des pièces ajoutées ou retirées qui ne sont pas encore enregistrées."))}</p>`;
+  $("dYes").textContent=T("Enregistrer");$("dNo").textContent=T("Abandonner");
+  dAction=async()=>{await savePending();next()};
+  $("dNo").onclick=()=>{delete pend[ctxKey()];closeDlg();next()};
+  $("dlg").hidden=false;
+}
+function render(){
+  $("savebar").hidden=true;
+  const kids=id=>D.champs.filter(x=>x.parent===id);
+  if(cur&&!isAdmin){const a=activeOf(cur);if(a&&curC!==a.champ){go(cur,a.champ);return}}
+  const view=!cur?"home":(!curC||kids(curC).length)?"champs":!curK?"cats":"pilot";
+  $("home").hidden=view!=="home";$("champs").hidden=view!=="champs"&&view!=="cats";$("pilot").hidden=view!=="pilot";
+  $("band").classList.toggle("big",view!=="pilot");
+  $("langs").hidden=view!=="home";$("langs").innerHTML=`<button type="button" id="adminBtn" class="adm${isAdmin?" on":""}" aria-pressed="${isAdmin}">${esc(isAdmin?T("Mode admin ✓"):T("Mode admin"))}</button>`+["fr","en"].map(l=>`<button type="button" data-lang="${l}" aria-pressed="${lang===l}" aria-label="${l==="fr"?"Français":"English"}" style="background:${FLAGS[l==="fr"?"fr":"gb"]}"></button>`).join("");
+  if($("status").dataset.fr)$("status").textContent=T($("status").dataset.fr);$("editP").textContent=T("Renommer le pilote");$("editC").textContent=T("Renommer le championnat");
+  $("bandT").textContent=T(view==="home"?"Avec quel pilote travaillez-vous ?":view==="cats"?"Quelle catégorie ?":curC?(chain(curC).length>1?"Quelle course ?":"Quelle série ?"):"Quel championnat ?");
+
+  $("admTools").hidden=!(view==="home"&&isAdmin);
+  if(view==="home"){
+    for(const k in lastSave)delete lastSave[k];
+    const{nb,last}=stats(D.pieces,"pilot");
+    $("plates").innerHTML=byName(D.pilots).map(x=>plate(x.id,x.name,"data-open",nb[x.id],last[x.id],x.short,x.flag,(a=>a?T("Fiche en cours")+" : "+(ch=>ch.length>1?TN(ch[0].name)+" · "+TN(ch[ch.length-1].name):TN(ch[0].name))(chain(a.champ)):"")(activeOf(x.id)))).join("")+
+      (isAdmin?`<button class="plate add slim" id="addP"><span>+</span>${T("Ajouter un pilote")}</button>`:"");
+    return;
+  }
+  const p=D.pilots.find(x=>x.id===cur);
+  if(view==="cats"){
+    const c=D.champs.find(x=>x.id===curC),cp=c&&c.parent&&D.champs.find(x=>x.id===c.parent);
+    $("cTitle").textContent=(p?p.name:"…")+(c?" — "+chain(curC).map(x=>x.name).join(" — "):"");
+    $("back").textContent=sheetLocked()?T("← Tous les pilotes"):cp?"← "+cp.name:T("← Championnats");
+    $("editP").hidden=true;
+    const mine=D.pieces.filter(x=>x.pilot===cur&&x.champ===curC);
+    $("cplates").innerHTML=Object.keys(CK).map(k=>plate(k,T(CK[k]),"data-cat",0,null,CSHORT[k],null,(n=>n?n+" pièce"+(n>1?"s":""):"")(mine.filter(x=>x.cat===CK[k]).reduce((s,x)=>s+cost(x),0)))).join("");
+    return;
+  }
+  if(view==="champs"){
+    const par=curC&&D.champs.find(x=>x.id===curC);
+    $("cTitle").textContent=(p?p.name:T(D.pilots.length?"Pilote introuvable":"Chargement…"))+(par?" — "+chain(curC).map(x=>x.name).join(" — "):"");
+    const gp=par&&par.parent&&D.champs.find(x=>x.id===par.parent);
+    $("back").textContent=!curC?T("← Tous les pilotes"):gp?"← "+gp.name:T("← Championnats");
+    $("editP").hidden=!isAdmin||!p||!!curC;if(p)$("editP").dataset.ren=p.id;
+    const{nb,last}=stats(D.pieces.filter(x=>x.pilot===cur),"champ");
+    const list=curC?kids(curC):D.champs.filter(x=>!x.parent);
+    $("cplates").innerHTML=byDate(list).map(c=>plate(c.id,TN(c.name),"data-champ",nb[c.id],last[c.id],c.short,c.flag,c.dates)).join("")+
+      (isAdmin?`<button class="plate add slim" id="addC"><span>+</span>${T(curC?"Ajouter une série":"Ajouter un championnat")}</button>`:"");
+    return;
+  }
+
+  const c=D.champs.find(x=>x.id===curC);
+  if(!p||!c){
+    $("hTitle").textContent=D.pilots.length?"Introuvable":"Chargement…";$("hSub").textContent="";
+    $("list").innerHTML=`<div class="empty">${D.pilots.length?"Ce pilote ou ce championnat n'existe plus.":"Chargement…"}</div>`;
+    $("pTot").textContent="";$("editC").hidden=true;return;
+  }
+  const cp=c.parent&&D.champs.find(x=>x.id===c.parent);$("hTitle").textContent=p.name;$("hSub").textContent=chain(c.id).map(x=>x.name).join(" — ");$("backC").textContent=T("← Catégories");$("hSub").textContent+=" — "+T(CK[curK]);$("editC").hidden=!isAdmin;$("editC").dataset.renc=c.id;
+  const mine=D.pieces.filter(x=>x.pilot===cur&&x.champ===curC&&x.cat===CK[curK]);
+  $("pTot").textContent=eur(D.pieces.filter(x=>x.pilot===cur&&x.champ===curC).reduce((s,x)=>s+cost(x),0))+(isAdmin?" ›":"");$("pTot").disabled=!isAdmin;if(!isAdmin)$("recap").hidden=true;
+  if(!$("recap").hidden)openRecap();
+  const qOf=x=>{const v=x&&x.quick&&x.quick[curK];if(Array.isArray(v))return v.flatMap(n=>{if(typeof n==="string"&&n[0]==="@"){const c=D.catalog.find(y=>y.id===n.slice(1));const hid=new Set(c&&Array.isArray(c.hidden)?c.hidden:[]);return c&&Array.isArray(c[curK])?c[curK].filter(z=>!hid.has(z)):[]}return [n]});if(typeof v==="string"){const c=D.catalog.find(y=>y.id===v);return c&&Array.isArray(c[curK])?c[curK]:[]}return null};
+  const root=[...chain(curC)].reverse().find(x=>qOf(x))||null,qsrc=root?qOf(root):null,qlist=qsrc?(root.quickPairs&&root.quickPairs.includes(curK)?[...qsrc]:[...qsrc].filter(Boolean).sort((a,b)=>SK(a).localeCompare(SK(b),lang))):[];
+  $("quick").classList.toggle("two",!!(root&&root.quickPairs&&root.quickPairs.includes(curK)));
+  $("quick").hidden=!qlist.length;
+  const P=pend[ctxKey()]||{};
+  const qcard=n=>{const sv=mine.filter(x=>x.piece===n).reduce((s,x)=>s+cost(x),0),dl=P[n]||0,k=sv+dl;return `<div class="qk${dl?" chg":""}"><div class="qn">${esc(DN(n))}<span class="qc">${k?esc(countTxt(k,true)):T("Aucune prise")}${dl?` <b class="pd">(${dl>0?"+":""}${dl} ${esc(T("à enregistrer"))})</b>`:""}</span></div><button type="button" data-quick="${esc(n)}" aria-label="Ajouter ${esc(n)}">+</button></div>`};
+  const big=qlist.filter(Boolean).length>24;$("qs").hidden=!big;$("qs").placeholder=T("Rechercher une pièce…");$("quick").classList.toggle("list",big);
+  {const L=lastSave[ctxKey()],pc0=pendCount();$("undoSave").hidden=!L||!!pc0;if(L)$("undoSave").textContent=T("↶ Annuler le dernier enregistrement")+(L.added?" ("+countTxt(L.added,false)+")":"");}
+  {const pc=pendCount();$("savebar").hidden=!pc;$("sbTxt").textContent=pc?(lang==="en"?pc+" change"+(pc>1?"s":"")+" not saved":pc+" changement"+(pc>1?"s":"")+" à enregistrer"):"";$("sbSave").textContent=T("Enregistrer");$("sbCancel").textContent=lang==="en"?"Cancel":"Annuler"}
+  const qq=big?$("qs").value.trim().toLowerCase():"";
+  const pairs=$("quick").classList.contains("two"),ql=qlist.filter(Boolean).filter(n=>!qq||n.toLowerCase().includes(qq)||DN(n).toLowerCase().includes(qq)),isWet=n=>/pluie|wet/i.test(n);
+  if(big&&!ql.length){$("quick").innerHTML=`<div class="empty">${T("Aucune pièce trouvée.")}</div>`}else
+  $("quick").innerHTML=pairs?`<div class="qcol">${ql.filter(n=>!isWet(n)).map(qcard).join("")}</div><div class="qcol">${ql.filter(isWet).map(qcard).join("")}</div>`:ql.map(qcard).join("");
+
+  const names=[...new Set(D.pieces.map(x=>x.piece).filter(Boolean))].sort();
+  $("known").innerHTML=names.map(n=>`<option value="${esc(n)}">`).join("");
+
+  const q=$("q").value.trim().toLowerCase(),fc=$("fc").value;
+  const rows=mine.filter(x=>(!fc||x.cat===fc)&&(!q||[x.piece,x.note,x.event,x.cat].join(" ").toLowerCase().includes(q)))
+    .sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.at||0)-(a.at||0));
+  if(!rows.length)$("list").innerHTML=`<div class="empty">${mine.length?"Aucune pièce ne correspond à la recherche.":"Aucune pièce notée pour "+esc(p.name)+" en "+esc(c.name)+". Utilise le formulaire pour commencer."}</div>`;
+  else $("list").innerHTML=`<table class="stack"><thead><tr><th>Date</th><th>Pièce</th><th class="r">Qté</th><th></th></tr></thead><tbody>`+
+    rows.map(x=>`<tr><td>${esc(fdate(x.date))}</td><td><b>${esc(x.piece)}</b>${x.event?`<span class="sub">${esc(x.event)}</span>`:""}${x.note?`<span class="sub">${esc(x.note)}</span>`:""}</td><td class="r">${esc(x.qty)}</td><td><div class="act"><button data-ed="${esc(x.id)}" aria-label="Modifier">Modif.</button><button data-rm="${esc(x.id)}" aria-label="Supprimer">✕</button></div></td></tr>`).join("")+
+    `</tbody></table><div class="foot"><span>${rows.length} ligne${rows.length>1?"s":""}</span><span class="num">${esc(eur(rows.reduce((s,x)=>s+cost(x),0)))}</span></div>`;
+}
+
+function drawCats(){$("cats").innerHTML=CATS.map(c=>`<button type="button" class="cat" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join("")}
+function setForm(){const e=!!editing;$("fTitle").textContent=e?"Modifier la pièce":"Ajouter une pièce";$("fGo").textContent=e?"Enregistrer les modifications":"Enregistrer";$("fCancel").hidden=!e}
+
+/* ---------- form ---------- */
+$("form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!cur||!curC||!D.pilots.some(x=>x.id===cur)||!D.champs.some(x=>x.id===curC))return;
+  const id=editing||uid(),old=D.pieces.find(x=>x.id===id);
+  const d={pilot:cur,champ:curC,cat,piece:$("fPiece").value.trim(),qty:Math.max(1,parseInt($("fQty").value)||1),date:$("fDate").value||today(),event:$("fEvent").value.trim(),note:$("fNote").value.trim(),at:old?old.at:Date.now()};
+  if(!d.piece)return;
+  $("fGo").disabled=true;
+  try{
+    await store.put("pieces",id,d);
+    $("fMsg").textContent=(editing?"Modifié : ":"Ajouté : ")+d.piece+" — "+eur(cost(d));
+    editing=null;$("fPiece").value="";$("fQty").value=1;$("fNote").value="";setForm();$("fPiece").focus();
+  }catch(err){saveErr(err)}
+  $("fGo").disabled=false;
+});
+$("fCancel").onclick=()=>{editing=null;$("fPiece").value="";$("fQty").value=1;$("fNote").value="";setForm()};
+
+/* ---------- clicks ---------- */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.open){const a=activeOf(t.dataset.open);if(a)go(t.dataset.open,a.champ);else go(t.dataset.open);return}
+  if(t.dataset.champ){go(cur,t.dataset.champ);return}
+  if(t.dataset.cat){go(cur,curC,t.dataset.cat);return}
+  if(t.dataset.qminus){const n=t.dataset.qminus,ck=ctxKey(),P=pend[ck]||(pend[ck]={});
+    const sv=D.pieces.filter(x=>x.pilot===cur&&x.champ===curC&&x.cat===CK[curK]&&x.piece===n).reduce((a,x)=>a+cost(x),0);
+    if(sv+(P[n]||0)<=0)return;P[n]=(P[n]||0)-1;if(!P[n])delete P[n];render();return}
+  if(t.dataset.lang){setLang(t.dataset.lang);return}
+  if(t.id==="pinEye"){const i=$("pinIn"),show=i.type==="password";i.type=show?"text":"password";t.setAttribute("aria-pressed",show);t.innerHTML=show?EYEOFF:EYE;t.setAttribute("aria-label",T(show?"Masquer le code":"Afficher le code"));i.focus();return}
+  if(t.id==="adminBtn"){if(isAdmin){setAdmin(false);return}askAdmin();return}
+  if(t.id==="bkExport"){exportBackup();return}
+  if(t.id==="bkImport"){$("bkFile").click();return}
+  if(t.id==="pTot"){if(isAdmin)openRecap();return}
+  if(t.id==="rBack"){$("recap").hidden=true;return}
+  if(t.id==="rDl"){if(isAdmin)downloadRecap();return}
+  if(t.dataset.rm1){const n=t.dataset.rm1,cn=t.dataset.rcat;
+    const r=D.pieces.filter(x=>x.pilot===cur&&x.champ===curC&&x.cat===cn&&x.piece===n).sort((a,b)=>(b.at||0)-(a.at||0))[0];if(!r)return;
+    const{id,...body}=r,q=+r.qty||1;t.disabled=true;
+    (q>1?store.put("pieces",id,{...body,qty:q-1}):store.del("pieces",id))
+      .then(()=>flash("−1 "+DN(n),()=>store.put("pieces",id,body).catch(saveErr))).catch(saveErr).finally(()=>{t.disabled=false});return}
+  if(t.dataset.quick){const n=t.dataset.quick,ck=ctxKey(),P=pend[ck]||(pend[ck]={});P[n]=(P[n]||0)+1;if(!P[n])delete P[n];render();return}
+  if(t.id==="sbSave"){savePending();return}
+  if(t.id==="undoSave"){undoLast();return}
+  if(t.id==="sbCancel"){delete pend[ctxKey()];render();return}
+  if(t.id==="back"){if(!curC||sheetLocked()){go(null);return}const c=D.champs.find(x=>x.id===curC);go(cur,c&&c.parent?c.parent:null);return}
+  if(t.id==="homeBtn"){if(pendCount()){leaveAsk(()=>go(null));return}go(null);return}
+  if(t.id==="backC"){if(pendCount()){leaveAsk(()=>go(cur,curC));return}go(cur,curC);return}
+  if(!isAdmin&&(t.id==="addP"||t.id==="addC"||t.dataset.ren||t.dataset.renc))return;
+  if(t.id==="addP"){openItem("pilots");return}
+  if(t.id==="addC"){openItem("champs",null,curC);return}
+  if(t.dataset.ren){openItem("pilots",t.dataset.ren);return}
+  if(t.dataset.renc){openItem("champs",t.dataset.renc);return}
+  if(t.dataset.c){cat=t.dataset.c;drawCats();return}
+  if(t.dataset.ed){const x=D.pieces.find(y=>y.id===t.dataset.ed);if(!x)return;editing=x.id;cat=CATS.includes(x.cat)?x.cat:CATS[0];drawCats();
+    $("fPiece").value=x.piece;$("fQty").value=x.qty;$("fDate").value=x.date;$("fEvent").value=x.event||"";$("fNote").value=x.note||"";
+    setForm();$("form").scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(t.dataset.rm){const x=D.pieces.find(y=>y.id===t.dataset.rm);if(!x)return;const{id,...body}=x;
+    store.del("pieces",id).then(()=>flash("Pièce supprimée : "+x.piece,()=>store.put("pieces",id,body).catch(saveErr))).catch(saveErr);return}
+});
+
+/* ---------- pilot / championship dialog ---------- */
+let dAction=null;
+function openItem(col,id,parent){
+  const isP=col==="pilots",W=isP?"pilote":"championnat",key=isP?"pilot":"champ";
+  const p=D[col].find(x=>x.id===id);
+  $("dTitle").textContent=p?(isP?"Pilote : ":"Championnat : ")+p.name:"Nouveau "+W;
+  $("dBody").innerHTML=`<label for="dName">Nom du ${W}</label><input id="dName" required maxlength="40" placeholder="${isP?"":"ex. Championnat de Belgique"}">`+
+    (p?`<p class="hint">${D.pieces.filter(x=>x[key]===id).length} pièce(s) notée(s).</p><button type="button" class="ghost" id="dDel" style="margin-top:10px">Supprimer ce ${W}</button>`:"");
+  $("dName").value=p?p.name:"";
+  $("dYes").textContent=p?"Renommer":"Ajouter";
+  dAction=async()=>{const n=$("dName").value.trim();if(!n)return;const{id:_i,...rest}=p||(parent?{parent}:{});await store.put(col,p?p.id:uid(),{...rest,name:n})};
+  if(p)$("dDel").onclick=()=>{
+    if(!isP&&D.champs.some(x=>x.parent===id)){$("dBody").insertAdjacentHTML("beforeend",`<p class="hint" style="color:var(--red2)">Ce championnat contient encore des séries. Supprime-les d'abord.</p>`);return}
+    const cnt=D.pieces.filter(x=>x[key]===id).length;
+    if(cnt){$("dBody").insertAdjacentHTML("beforeend",`<p class="hint" style="color:var(--red2)">Ce ${W} a encore ${cnt} pièce(s). Supprime-les d'abord.</p>`);return}
+    closeDlg();isP?go(null):go(cur,p.parent||null);
+    store.del(col,id).then(()=>flash((isP?"Pilote":"Championnat")+" supprimé : "+p.name,()=>{const{id:_i,...rest}=p;return store.put(col,id,rest).catch(saveErr)})).catch(saveErr)};
+  $("dlg").hidden=false;setTimeout(()=>$("dName").focus(),30);
+}
+function closeDlg(){$("dlg").hidden=true;dAction=null;$("dNo").textContent=lang==="en"?"Cancel":"Annuler";$("dNo").onclick=closeDlg}
+$("dNo").onclick=closeDlg;
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))closeDlg()});
+$("dForm").addEventListener("submit",async e=>{e.preventDefault();const a=dAction;if(!a)return;try{await a();closeDlg()}catch(err){if(err&&err.code==="pin")return;saveErr(err)}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("dlg").hidden)closeDlg()});
+
+function flash(msg,undo){$("tMsg").textContent=msg;undoFn=undo||null;$("tUndo").hidden=!undo;$("toast").hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>{$("toast").hidden=true;undoFn=null},6000)}
+$("tUndo").onclick=()=>{if(undoFn)undoFn();undoFn=null;$("toast").hidden=true};
+
+$("fc").innerHTML=`<option value="">Toutes catégories</option>`+CATS.map(c=>`<option>${esc(c)}</option>`).join("");
+$("q").addEventListener("input",render);$("bkFile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)importBackup(f);e.target.value=""});$("qs").addEventListener("input",render);$("fc").addEventListener("change",render);
+$("fDate").value=today();drawCats();
+
+/* ---------- start ---------- */
+document.documentElement.lang=lang;$("tUndo").textContent=T("Annuler");
+try{if(localStorage.getItem("kart_seeded")!=="1"){const sd=JSON.parse(document.getElementById("seed").textContent);
+  for(const k of ["pilots","champs","catalog"]){if(!localStorage.getItem("kart_"+k))localStorage.setItem("kart_"+k,JSON.stringify(sd[k]))}
+  localStorage.setItem("kart_seeded","1")}}catch(e){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+store=makeLocal();route();setStatus("");
+if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+}
+</script>
+</body>
+</html>

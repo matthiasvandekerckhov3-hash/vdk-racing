@@ -38,6 +38,35 @@ button{cursor:pointer;min-height:44px;border-radius:10px;border:0}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <div class="sp-logo">
+    <img class="sp-vdk" src="splash-vdk.png" alt="">
+    <img class="sp-lau" src="splash-laurier.png" alt="">
+    <div class="sp-shine"></div>
+  </div>
+  <div class="sp-line"></div>
+</div>
+<style>
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+  background:radial-gradient(circle at 0 0,rgba(190,60,40,.75) 0,rgba(190,60,40,0) 42%),linear-gradient(165deg,#2b2a5c 0%,#16245a 55%,#0d1a44 100%);
+  animation:spOut .45s ease-in 2.25s forwards;cursor:pointer}
+#splash .sp-logo{position:relative;width:min(78vw,460px);aspect-ratio:452/102}
+#splash img{position:absolute;inset:0;width:100%;height:100%}
+#splash .sp-vdk{opacity:0;animation:spVdk .7s cubic-bezier(.2,.9,.25,1) .15s forwards}
+#splash .sp-lau{opacity:0;transform-origin:85% 50%;animation:spLau .75s cubic-bezier(.3,1.5,.5,1) .7s forwards}
+#splash .sp-shine{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%) no-repeat;background-size:250% 100%;background-position:150% 0;
+  -webkit-mask:url(splash-vdk.png) 0 0/100% 100%,url(splash-laurier.png) 0 0/100% 100%;mask:url(splash-vdk.png) 0 0/100% 100%,url(splash-laurier.png) 0 0/100% 100%;
+  animation:spShine .8s ease-in-out 1.4s forwards}
+#splash .sp-line{height:4px;width:0;border-radius:2px;background:linear-gradient(90deg,#c8102e,#c9a227);animation:spLine .9s cubic-bezier(.2,.8,.2,1) .35s forwards}
+@keyframes spVdk{0%{opacity:0;transform:translateX(-60%) skewX(-18deg);filter:blur(6px)}70%{filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+@keyframes spLau{0%{opacity:0;transform:scale(.3) rotate(-35deg)}100%{opacity:1;transform:none}}
+@keyframes spShine{to{background-position:-50% 0}}
+@keyframes spLine{to{width:min(60vw,340px)}}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}#splash{animation-delay:1s}}
+</style>
+<script>(function(){var s=document.getElementById("splash");function rm(){if(s&&s.parentNode)s.parentNode.removeChild(s)}s.addEventListener("click",rm);s.addEventListener("animationend",function(e){if(e.target===s)rm()});setTimeout(rm,3500)})();</script>
 
 <style>
 .pbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:18px}

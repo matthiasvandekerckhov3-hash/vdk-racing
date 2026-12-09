@@ -1,8 +1,8 @@
 // Pièces VDK — fonctionne hors ligne. Changer VERSION à chaque mise à jour.
-const VERSION = "pieces-vdk-v20";
+const VERSION = "pieces-vdk-v21";
 const FILES = [
   "./", "index.html", "manifest.json", "jspdf.umd.min.js",
-  "icon-192.png", "icon-512.png", "apple-touch-icon.png", "logos/wsk.png", "logos/cotf.png", "logos/fia.png", "logos/ies.png", "logos/isb.png", "logos/eurocup.png",
+  "icon-192.png", "icon-512.png", "apple-touch-icon.png", "splash-vdk.png", "splash-laurier.png", "logos/wsk.png", "logos/cotf.png", "logos/fia.png", "logos/ies.png", "logos/isb.png", "logos/eurocup.png",
   "fonts/saira-latin-400-normal.woff2", "fonts/saira-latin-500-normal.woff2", "fonts/saira-latin-600-normal.woff2",
   "fonts/saira-condensed-latin-600-normal.woff2", "fonts/saira-condensed-latin-800-normal.woff2"
 ];

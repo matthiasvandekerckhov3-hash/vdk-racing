@@ -1,10 +1,9 @@
 // Pièces VDK — fonctionne hors ligne. Changer VERSION à chaque mise à jour.
-const VERSION = "pieces-vdk-v23";
+const VERSION = "pieces-vdk-v24";
 const FILES = [
   "./", "index.html", "manifest.json", "jspdf.umd.min.js",
   "icon-192.png", "icon-512.png", "apple-touch-icon.png", "logos/wsk.png", "logos/cotf.png", "logos/fia.png", "logos/ies.png", "logos/isb.png", "logos/eurocup.png",
-  "fonts/saira-latin-400-normal.woff2", "fonts/saira-latin-500-normal.woff2", "fonts/saira-latin-600-normal.woff2",
-  "fonts/saira-condensed-latin-600-normal.woff2", "fonts/saira-condensed-latin-800-normal.woff2"
+  "dm-sans-400.woff2", "dm-sans-500.woff2", "dm-sans-600.woff2", "dm-sans-700.woff2"
 ];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

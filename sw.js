@@ -1,5 +1,5 @@
 // Pièces VDK — fonctionne hors ligne. Changer VERSION à chaque mise à jour.
-const VERSION = "pieces-vdk-v30";
+const VERSION = "pieces-vdk-v33";
 const FILES = [
   "./", "index.html", "manifest.json", "jspdf.umd.min.js",
   "icon-192.png", "icon-512.png", "apple-touch-icon.png", "logos/wsk.png", "logos/cotf.png", "logos/fia.png", "logos/ies.png", "logos/isb.png", "logos/eurocup.png",
@@ -17,7 +17,7 @@ self.addEventListener("fetch", e => {
   if (url.origin !== location.origin) return;
   // Page : réseau d'abord (pour recevoir les mises à jour), sinon la copie hors ligne
   if (e.request.mode === "navigate") {
-    e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put("index.html", cp)); return r; })
+    e.respondWith(fetch(e.request, { cache: "no-store" }).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put("index.html", cp)); return r; })
       .catch(() => caches.match("index.html")));
     return;
   }

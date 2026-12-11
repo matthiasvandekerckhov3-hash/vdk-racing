@@ -1,5 +1,5 @@
 // Pièces VDK — fonctionne hors ligne. Changer VERSION à chaque mise à jour.
-const VERSION = "pieces-vdk-v35";
+const VERSION = "pieces-vdk-v36";
 const FILES = [
   "./", "index.html", "manifest.json", "jspdf.umd.min.js",
   "icon-192.png", "icon-512.png", "apple-touch-icon.png", "logos/wsk.png", "logos/cotf.png", "logos/fia.png", "logos/ies.png", "logos/isb.png", "logos/eurocup.png",

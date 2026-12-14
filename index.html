@@ -574,7 +574,9 @@ async function downloadRecap(){
   if(PS.priced){y+=15;if(y>262){doc.addPage();y=header(false)+4;footer()}doc.setFillColor(...GOLD);doc.roundedRect(115,y,80,12,1.5,1.5,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(10);doc.text(pdfTxt(T("MONTANT TOTAL")),120,y+7.8);doc.setFontSize(13);doc.text(pdfTxt(money(PS.total)),190,y+8,{align:"right"});
     if(PS.missing){doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(200,16,46);doc.text(pdfTxt("* "+PS.missing+" "+T("pièce(s) sans prix, non comptée(s).")),195,y+17,{align:"right"})}}
   const n=doc.getNumberOfPages();for(let k=1;k<=n;k++){doc.setPage(k);doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(...GREY);doc.text(k+" / "+n,195,292,{align:"right"});doc.text("VDK Racing",15,292)}
-  const fn=("Fiche "+p.name+" "+chain(c.id).map(x=>x.name).join(" ")).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ._-]/g,"").replace(/\s+/g," ").trim()+".pdf";
+  const fn=(p.name+" - "+(()=>{const ch=chain(c.id);if(!ch.length)return"";const top=ch[0],last=ch[ch.length-1];const ts=top.id==="fia"?"FIA":(top.short||top.name);
+    if(ch.length===1)return ts;const mid=ch.slice(1,-1).map(x=>x.short||x.name);const m=String(last.name).match(/^Round\s*(\d+)\s+(.+)$/i);
+    const ln=m?"R"+m[1]+" "+m[2]:last.name;const pre=String(last.name).toLowerCase().startsWith(String(top.name).toLowerCase())?[]:[ts];return [...pre,...mid,ln].join(" ")})()).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ._-]/g,"").replace(/\s+/g," ").trim()+".pdf";
   try{await saveFile(fn,doc.output("blob"),"application/pdf");flash(T("Fiche téléchargée ✓"));const a=D.active.find(x=>x.id===cur);if(a&&a.champ===curC){try{await store.del("active",cur)}catch(e){}}}
   catch(e){const k=e&&e.code;if(k==="declined")return;flash(T(k==="host_unavailable"?"Ouvre l'appli dans un navigateur pour télécharger.":"Téléchargement impossible."))}
 }

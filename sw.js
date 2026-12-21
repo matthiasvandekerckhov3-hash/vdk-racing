@@ -1,25 +1,51 @@
-// Pièces VDK — fonctionne hors ligne. Changer VERSION à chaque mise à jour.
-const VERSION = "pieces-vdk-v80";
-const FILES = [
-  "./", "index.html", "manifest.json", "jspdf.umd.min.js",
-  "icon-192.png", "icon-512.png", "apple-touch-icon.png", "logos/wsk.png", "logos/cotf.png", "logos/fia.png", "logos/ies.png", "logos/isb.png", "logos/eurocup.png",
-  "dm-sans-400.woff2", "dm-sans-500.woff2", "dm-sans-600.woff2", "dm-sans-700.woff2"
-];
-self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+/* Pièces VDK — service worker
+   Version : 2026-12-21 (prix KR Direct Drive + Mini, occasion = 60 %)
+   Toujours la dernière version : réseau d'abord, copie de secours seulement hors ligne.
+   Les anciens caches sont supprimés à chaque mise à jour. */
+const VERSION = "pieces-vdk-2026-12-21";
+
+self.addEventListener("install", (e) => {
+  self.skipWaiting();
 });
-self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
-self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
-  const url = new URL(e.request.url);
-  if (url.origin !== location.origin) return;
-  // Page : réseau d'abord (pour recevoir les mises à jour), sinon la copie hors ligne
-  if (e.request.mode === "navigate") {
-    e.respondWith(fetch(e.request, { cache: "no-store" }).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put("index.html", cp)); return r; })
-      .catch(() => caches.match("index.html")));
-    return;
-  }
-  e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put(e.request, cp)); return r; })));
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  e.respondWith((async () => {
+    try {
+      const res = await fetch(req, { cache: "no-store" });
+      if (res && res.ok) {
+        const c = await caches.open(VERSION);
+        c.put(req, res.clone()).catch(() => {});
+      }
+      return res;
+    } catch (err) {
+      const hit = await caches.match(req);
+      if (hit) return hit;
+      if (req.mode === "navigate") {
+        const home = await caches.match("index.html") || await caches.match("./");
+        if (home) return home;
+      }
+      throw err;
+    }
+  })());
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    if (all.length) return all[0].focus();
+    return self.clients.openWindow("./");
+  })());
 });
